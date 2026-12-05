@@ -3,20 +3,24 @@
 
 <head>
     <link rel="stylesheet" href="telegram-messenger.css">
-    <script type="module" src="telegram-messenger.js">
-    </script>
+    <script type="module" src="telegram-messenger.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI phân tích doanh thu</title>
     <link rel="icon" type="image/png" href="https://i.ibb.co/qMwK7h1n/xgame.png">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;700&display=swap"
+    <!-- Font chữ mềm mại -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fira+Code:wght@400;600&family=Inter:wght@400;700&family=Quicksand:wght@500;700&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #050505;
-            --cyan-neon: #00f2fe;
-            --cyan-glow: rgba(0, 242, 254, 0.5);
-            --text-white: #ffffff;
+            --bg-dark: #0f172a;
+            --main-color: #38bdf8;
+            --main-glow: rgba(56, 189, 248, 0.4);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: #0f172a;
+            --glass-border: rgba(56, 189, 248, 0.2);
         }
 
         * {
@@ -26,17 +30,13 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Quicksand', 'Inter', sans-serif;
             background-color: var(--bg-dark);
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
             position: relative;
         }
 
-        /* CANVAS NỀN CODE RƠI */
         #matrix {
             position: absolute;
             top: 0;
@@ -44,195 +44,574 @@
             width: 100%;
             height: 100%;
             z-index: 0;
-            opacity: 0.5;
-            /* Chỉnh độ đậm nhạt của code nền ở đây */
         }
 
+        /* KHUNG CHAT LUÔN Ở GIỮA */
         .chat-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             width: 95%;
             max-width: 850px;
             height: 90vh;
-            background: rgba(10, 10, 15, 0.85);
-            border: 2px solid var(--cyan-neon);
-            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 25px var(--cyan-glow);
-            backdrop-filter: blur(8px);
-            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             z-index: 10;
+            overflow: hidden;
         }
 
         .chat-header {
-            padding: 15px 25px;
-            background: rgba(0, 0, 0, 0.9);
-            border-bottom: 2px solid var(--cyan-neon);
+            padding: 18px 25px;
+            background: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
             align-items: center;
             gap: 15px;
-            border-radius: 8px 8px 0 0;
         }
 
         .avt {
-            width: 45px;
-            height: 45px;
-            border: 2px solid var(--cyan-neon);
-            box-shadow: 0 0 10px var(--cyan-glow);
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--main-color);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--main-glow);
+            background: #fff;
+            padding: 2px;
         }
 
         .header-info b {
-            color: var(--cyan-neon);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 15px;
-            text-shadow: 0 0 8px var(--cyan-neon);
+            font-family: 'Dancing Script', cursive;
+            color: var(--main-color);
+            font-size: 28px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 0 0 10px var(--main-glow);
         }
 
         .status {
-            font-size: 11px;
-            color: #00ff00;
+            font-size: 12px;
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             gap: 5px;
-            font-family: 'Fira Code', monospace;
-            margin-top: 3px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: blink 1.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.4;
+            }
         }
 
         .messages {
             flex: 1;
             overflow-y: auto;
             padding: 25px;
-            background: rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            contain: strict;
+            overscroll-behavior: contain;
+            will-change: scroll-position;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
         }
 
         .msg {
-            margin-bottom: 20px;
-            padding: 14px 18px;
+            padding: 14px 20px;
             max-width: 85%;
             line-height: 1.6;
             font-size: 15px;
-            border-radius: 4px;
+            position: relative;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 80px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        /* USER MSG: KHÔNG CÒN CHỮ ĐEN */
         .user {
-            background: rgba(0, 242, 254, 0.15);
-            color: var(--text-white);
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: var(--text-light);
             margin-left: auto;
-            border: 1px solid var(--cyan-neon);
-            font-weight: 700;
-            text-shadow: 0 0 5px var(--cyan-glow);
+            border-radius: 20px 20px 0px 20px;
+            font-weight: 600;
         }
 
-        /* BOT MSG: CHỮ CYAN NHẠT */
         .bot {
-            background: rgba(20, 20, 30, 0.8);
-            color: #d1faff;
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
             margin-right: auto;
             font-family: 'Fira Code', monospace;
-            border-left: 4px solid var(--cyan-neon);
+            border-radius: 20px 20px 20px 0px;
+            border-left: 4px solid var(--main-color);
             white-space: pre-wrap;
+            font-size: 14px;
         }
 
         .input-area {
             padding: 20px;
-            background: rgba(0, 0, 0, 0.9);
-            border-top: 1px solid var(--cyan-neon);
-            border-radius: 0 0 8px 8px;
+            background: #0f172a;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .input-box {
             display: flex;
-            background: #111;
-            border: 1px solid #333;
-            border-radius: 6px;
-            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 6px 10px;
+            align-items: center;
+            transition: 0.3s;
         }
 
         .input-box:focus-within {
-            border-color: var(--cyan-neon);
-            box-shadow: 0 0 12px var(--cyan-glow);
+            border-color: var(--main-color);
+            box-shadow: 0 0 15px var(--main-glow);
         }
 
         textarea {
             flex: 1;
             background: transparent;
             border: none;
-            color: var(--text-white);
-            padding: 10px;
-            height: 50px;
+            color: var(--text-light);
+            padding: 10px 15px;
+            height: 45px;
             resize: none;
             outline: none;
             font-size: 15px;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 500;
         }
 
         textarea::placeholder {
-            color: rgba(0, 242, 254, 0.4);
+            color: #64748b;
         }
 
         .send-btn {
-            width: 50px;
-            background: transparent;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
             border: none;
-            color: var(--cyan-neon);
+            border-radius: 50%;
+            color: #fff;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
+            font-size: 22px;
+            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3);
+            transition: 0.3s;
         }
 
-        /* Tùy chỉnh thanh cuộn */
-        .messages::-webkit-scrollbar {
-            width: 5px;
+        .send-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 4px 15px var(--main-glow);
         }
 
-        .messages::-webkit-scrollbar-thumb {
-            background: var(--cyan-neon);
-            border-radius: 10px;
+        .file-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            border-radius: 50%;
         }
 
-        /* LOADING FULL MÀN */
+        .file-btn:hover {
+            color: var(--main-color);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .theme-btn {
+            margin-left: auto;
+            padding: 8px 16px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--main-color);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--main-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .theme-btn:hover {
+            background: var(--main-color);
+            color: #000;
+            box-shadow: 0 0 15px var(--main-glow);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* SIDE CHAT TỐI ƯU */
+        .side-chat {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 340px;
+            height: 480px;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        .side-chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .side-chat-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .side-chat-avatar {
+            position: relative;
+            width: 42px;
+            height: 42px;
+        }
+
+        .side-chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--main-color);
+        }
+
+        .online-dot {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border: 2px solid var(--bg-dark);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .side-chat-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .side-chat-status {
+            font-size: 11px;
+            color: var(--main-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+        }
+
+        .side-chat-actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .side-chat-actions button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .side-chat-close:hover {
+            background: #ef4444 !important;
+            color: #fff !important;
+        }
+
+        .side-chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            contain: strict;
+            overscroll-behavior: contain;
+            will-change: scroll-position;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 40px;
+        }
+
+        .message.received {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.sent {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .side-chat-input {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .side-chat-input input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 10px 15px;
+            color: var(--text-light);
+            outline: none;
+            font-size: 14px;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .side-chat-input input::placeholder {
+            color: #64748b;
+        }
+
+        .side-chat-input button {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .side-chat-input button:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .side-chat-send {
+            color: var(--main-color) !important;
+            font-size: 20px !important;
+        }
+
+        /* ============================================================
+           MÁY TÍNH (CALCULATOR) - NEO SÁT BÊN PHẢI KHUNG CHAT
+           ============================================================ */
+        .calculator {
+            position: fixed;
+            top: 50%;
+            /* 425px là 1 nửa của khung chat (max 850px), 20px là khoảng cách */
+            left: calc(50% + 445px);
+            transform: translateY(-50%);
+            width: 280px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--main-color);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px var(--main-glow);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .calculator.hidden {
+            display: none;
+        }
+
+        .calc-display {
+            background: rgba(0, 0, 0, 0.4);
+            color: #f8fafc;
+            font-family: 'Fira Code', monospace;
+            font-size: 28px;
+            text-align: right;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .calc-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-btn {
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calc-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--main-color);
+        }
+
+        .calc-btn.op {
+            color: var(--main-color);
+            font-size: 22px;
+        }
+
+        .calc-btn.func {
+            color: #f87171;
+            font-size: 16px;
+        }
+
+        .calc-btn.eq {
+            background: var(--main-color);
+            color: #000;
+            grid-column: span 2;
+            font-size: 24px;
+        }
+
+        .calc-btn.eq:hover {
+            background: #0ea5e9;
+            color: #fff;
+        }
+
+        /* Nếu màn hình không đủ rộng (dưới 1450px) thì đưa máy tính xuống góc phải */
+        @media (max-width: 1450px) {
+            .calculator {
+                top: auto;
+                bottom: 20px;
+                left: auto;
+                right: 20px;
+                transform: scale(0.9);
+                transform-origin: bottom right;
+            }
+        }
+
+        /* LOADER */
         #loader {
             position: fixed;
             width: 100%;
             height: 100%;
-            background: #050505;
+            background: var(--bg-dark);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 9999;
+            z-index: 999999;
             flex-direction: column;
-            color: #00f2fe;
-            font-family: 'Fira Code', monospace;
         }
 
-        /* BOX */
-        .loader-box {
-            text-align: center;
-        }
-
-        /* SPINNER XOAY */
-        .spinner {
-            width: 90px;
-            height: 90px;
-            border: 5px solid rgba(0, 242, 254, 0.2);
-            border-top: 5px solid #00f2fe;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: auto;
-            box-shadow: 0 0 20px #00f2fe;
+        .spinner-wrap {
             position: relative;
+            width: 100px;
+            height: 100px;
+            margin: auto;
         }
 
-        /* TEXT */
-        #loader p {
-            margin-top: 15px;
-            font-size: 14px;
-            opacity: 0.8;
+        .spinner {
+            width: 100%;
+            height: 100%;
+            border: 4px solid rgba(56, 189, 248, 0.1);
+            border-top: 4px solid var(--main-color);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            box-shadow: 0 0 20px var(--main-glow);
         }
 
-        /* ANIMATION */
         @keyframes spin {
             0% {
                 transform: rotate(0deg);
@@ -243,140 +622,146 @@
             }
         }
 
-        .spinner-wrap {
-            position: relative;
-            width: 90px;
-            height: 90px;
-            margin: auto;
-        }
-
-        /* VÒNG QUAY */
-        .spinner {
-            width: 100%;
-            height: 100%;
-            border: 5px solid rgba(0, 242, 254, 0.2);
-            border-top: 5px solid #00f2fe;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            box-shadow: 0 0 20px #00f2fe;
-        }
-
-        /* LOGO ĐỨNG YÊN */
         .logo {
             position: absolute;
-            width: 55px;
-            height: 55px;
+            width: 60px;
+            height: 60px;
             background: url("https://i.ibb.co/qMwK7h1n/xgame.png") center/contain no-repeat;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            filter: drop-shadow(0 0 6px #00f2fe);
+            filter: drop-shadow(0 0 10px var(--main-color));
         }
 
-        .theme-btn {
-            margin-left: auto;
-            padding: 8px 16px;
-
-            font-family: 'Fira Code', monospace;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 1px;
-
-            color: var(--cyan-neon);
-            background: transparent;
-
-            border: 1px solid var(--cyan-neon);
-            border-radius: 6px;
-
-            cursor: pointer;
-
-            text-shadow: 0 0 6px var(--cyan-neon);
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
-
-            transition: 0.3s;
+        #loader p {
+            margin-top: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 24px;
+            color: var(--main-color);
         }
 
-        .theme-btn:hover {
-            background: var(--cyan-neon);
-            color: #000;
-
-            box-shadow:
-                0 0 10px var(--cyan-neon),
-                0 0 25px var(--cyan-neon),
-                0 0 40px var(--cyan-neon);
-
-            text-shadow: none;
-        }
-
-        .theme-btn {
-            animation: glowPulse 2s infinite alternate;
-        }
-
-        @keyframes glowPulse {
-            from {
-                box-shadow: 0 0 5px var(--cyan-neon);
-            }
-
-            to {
-                box-shadow: 0 0 20px var(--cyan-neon);
-            }
-        }
-
-        * {
-            transition: all 0.3s ease;
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        .file-btn {
-            width: 50px;
-            border: none;
-            background: transparent;
-            color: var(--cyan-neon);
-            cursor: pointer;
-            font-size: 22px;
+        /* ===== THANH NHẠC VIỆT ĐẠI ===== */
+        .viet-dai-music {
+            position: fixed;
+            left: 30px;
+            bottom: 494px;
+            width: 320px;
+            padding: 10px 13px;
             display: flex;
-            justify-content: center;
             align-items: center;
+            gap: 11px;
+            border: 1px solid rgba(125, 211, 252, .35);
+            border-radius: 18px;
+            background: linear-gradient(135deg, #172d49, #304c70);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .3);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
         }
 
-        .file-btn:hover {
-            text-shadow: 0 0 12px var(--cyan-neon);
-        }
-
-        .side-chat-avatar {
-            position: relative;
+        .music-cover {
             width: 40px;
             height: 40px;
-            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #bae6fd, #a5b4fc);
+            font-size: 21px;
         }
 
-        .side-chat-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-            display: block;
+        .music-meta {
+            flex: 1;
+            min-width: 0;
         }
 
-        .online-dot {
-            position: absolute;
-            right: 0;
-            bottom: 0;
-            width: 10px;
-            height: 10px;
-            background: #31c45b;
-            border: 2px solid #1f1f1f;
+        .music-title {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .music-subtitle {
+            font-size: 10px;
+            color: #bfdbfe;
+            margin-top: 4px;
+        }
+
+        .music-toggle {
+            width: 38px;
+            height: 38px;
+            border: none;
             border-radius: 50%;
+            background: #7dd3fc;
+            color: #17365b;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .music-bars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .music-bars i {
+            width: 3px;
+            height: 5px;
+            border-radius: 5px;
+            background: #7dd3fc;
+        }
+
+        .viet-dai-music.is-playing .music-bars i {
+            animation: musicWave .6s infinite alternate;
+        }
+
+        .viet-dai-music.is-playing .music-bars i:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .viet-dai-music.is-playing .music-bars i:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes musicWave {
+            to {
+                height: 18px;
+            }
+        }
+
+        @media(max-width:520px) {
+            .viet-dai-music {
+                left: 20px;
+                width: calc(100vw - 40px);
+            }
         }
     </style>
-
 </head>
 
 <body>
-    <!-- CHAT NHỎ BÊN CẠNH KHUNG AI -->
+    <!-- THANH NHẠC VIỆT ĐẠI -->
+    <div class="viet-dai-music" id="vietDaiMusic">
+
+        <div class="music-cover">🎧</div>
+
+        <div class="music-meta">
+            <div class="music-title">Một chút âm nhạc nhé ♪</div>
+            <div class="music-subtitle" id="musicStatus">
+                Đang tắt · Bấm ▶️ để phát
+            </div>
+        </div>
+
+        <div class="music-bars">
+            <i></i><i></i><i></i>
+        </div>
+
+        <button class="music-toggle" id="musicToggle">▶️</button>
+
+        <audio id="vietDaiAudio" loop preload="none">
+            <source
+                src="https://www.image2url.com/r2/default/audio/1796492827400-a228e9bf-b8a7-459c-a97b-b3703d6bcf1c.m4a"
+                type="audio/mp4">
+        </audio>
+
+    </div>
     <div class="side-chat">
         <div class="side-chat-header">
             <div class="side-chat-user">
@@ -384,103 +769,93 @@
                     <img src="https://i.ibb.co/BVYFpybg/image.png" alt="Việt Đại">
                     <span class="online-dot"></span>
                 </div>
-
                 <div>
                     <div class="side-chat-name">Việt Đại</div>
-                    <div class="side-chat-status">
-                        <span></span> Đang hoạt động
-                    </div>
+                    <div class="side-chat-status"><span></span> Đang hoạt động</div>
                 </div>
             </div>
-
-            <<div class="side-chat-actions">
-
-                <button type="button">☎</button>
-                <button type="button">▰</button>
-                <button type="button">−</button>
-
-                <button type="button" class="side-chat-close" aria-label="Đóng">
-                    ×
-                </button>
+            <div class="side-chat-actions">
+                <button type="button">☎</button><button type="button">▰</button><button type="button">−</button>
+                <button type="button" class="side-chat-close" aria-label="Đóng">×</button>
+            </div>
+        </div>
+        <div class="side-chat-messages">
+            <div class="message received">Đêm đông lạnh giá, nhớ giữ ấm nhé! ❄️</div>
+            <div class="message sent">Cảm ơn bạn, chúc ngủ ngon 😎</div>
+        </div>
+        <div class="side-chat-input">
+            <button class="chat-icon">🎤</button><button class="chat-icon">🖼️</button>
+            <input type="text" placeholder="Aa" autocomplete="off">
+            <button class="emoji">☃️</button><button class="side-chat-send" type="button">➤</button>
         </div>
     </div>
 
-    <div class="side-chat-messages">
-        <div class="message received">
-            Xin chào 👋
-        </div>
-
-        <div class="message sent">
-            Chào bạn 😎
-        </div>
-    </div>
-
-    <div class="side-chat-input">
-
-        <button class="chat-icon">🎤</button>
-
-        <button class="chat-icon">🖼️</button>
-
-        <button class="chat-icon">GIF</button>
-
-        <input type="text" placeholder="Aa" autocomplete="off">
-
-        <button class="emoji">
-            😊
-        </button>
-
-        <button class="like">
-            👍
-        </button>
-
-        <button class="side-chat-send" type="button">
-            ➤
-        </button>
-
-    </div>
-    </div>
     <div id="loader">
         <div class="loader-box">
             <div class="spinner-wrap">
                 <div class="spinner"></div>
                 <div class="logo"></div>
             </div>
-            <p>Đang khởi động hệ thống...</p>
+            <p>Đang tải hệ thông...</p>
         </div>
     </div>
+
     <canvas id="matrix"></canvas>
 
     <div class="chat-container">
         <div class="chat-header">
             <img class="avt" src="https://i.ibb.co/qMwK7h1n/xgame.png" alt="X-Game">
             <div class="header-info">
-                <b>AI QUÁN NET XGAME</b>
-                <div class="status">● ĐANG TRỰC TUYẾN</div>
+                <b>AI XGAME <span>❄️</span></b>
+                <div class="status">ĐANG TRỰC TUYẾN</div>
             </div>
-            <!-- 🎨 NÚT ĐỔI MÀU -->
-            <button onclick="changeTheme()" class="theme-btn">🎨 ĐỔI MÀU SẮC</button>
+            <!-- NÚT BẬT TẮT MÁY TÍNH -->
+            <button onclick="toggleCalc()" class="theme-btn"
+                style="color: #fff; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);">🧮 MÁY
+                TÍNH</button>
+            <button onclick="changeTheme()" class="theme-btn">🎨 ĐỔI MÀU</button>
         </div>
-
         <div id="messages" class="messages">
-            <div class="msg bot">> Kích Hoạt AI Thành Công✅ <br>> Phiên Bản: v3 Chức Năng Gửi File <br>> Nhập hàng bán
-                hoặc dùng /help, /kiemsoban, /kiemtien</div>
+            <div class="msg bot">> Kích Hoạt AI Thành Công✅ <br>> Nhập hàng bán hoặc dùng /help, /kiemsoban, /kiemtien <br>> Phiên Bản: v4 Update Nền + Máy Tính <br><br>🌸 AI XGAME CHÚC BẠN 1 CA LÀM VUI VẺEE☘️☘️☘️</div>
         </div>
-
         <div class="input-area">
             <div class="input-box">
                 <input type="file" id="fileInput" accept="*/*">
-                <button class="file-btn" onclick="document.getElementById('fileInput').click()">
-                    📂
-                </button>
+                <button class="file-btn" onclick="document.getElementById('fileInput').click()"
+                    title="Gửi file">📂</button>
                 <textarea id="input" placeholder="Nhập doanh thu tại đây..."></textarea>
-                <button class="send-btn" onclick="send()">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
+                <button class="send-btn" onclick="send()" title="Gửi">❄️</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MÁY TÍNH -->
+    <div class="calculator" id="calculator">
+        <div class="calc-display" id="calcDisplay">0</div>
+        <div class="calc-keys">
+            <button class="calc-btn func" onclick="calcClear()" title="Xoá hết (Delete/Esc)">AC</button>
+            <button class="calc-btn func" onclick="calcBack()" title="Xoá 1 ký tự (Backspace)">⌫</button>
+            <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+            <button class="calc-btn op" onclick="calcInput('*')">×</button>
+
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn op" onclick="calcInput('-')">-</button>
+
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn op" onclick="calcInput('+')">+</button>
+
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn eq" onclick="calcCalculate()" title="Tính (Enter)"
+                style="grid-row: span 2;">=</button>
+
+            <button class="calc-btn" onclick="calcInput('0')" style="grid-column: span 2;">0</button>
+            <button class="calc-btn" onclick="calcInput('.')">.</button>
         </div>
     </div>
 
@@ -488,121 +863,330 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script>
-        // --- CANVAS MATRIX EFFECT ---
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
+        // ============================================================
+        //  MÁY TÍNH (CALCULATOR LOGIC) + HÀM ẨN/HIỆN
+        // ============================================================
+        let calcVal = "0";
+        const calcDisplay = document.getElementById('calcDisplay');
+        const calculatorElem = document.getElementById('calculator');
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        let nodes = [];
-
-        // tăng số node cho dày hơn
-        for (let i = 0; i < 120; i++) {
-            nodes.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                vx: (Math.random() - 0.5) * 0.5,
-                vy: (Math.random() - 0.5) * 0.5
-            });
+        function toggleCalc() {
+            calculatorElem.classList.toggle('hidden');
         }
 
-        function drawTech() {
-            // giảm độ mờ nền
-            ctx.fillStyle = "rgba(0,0,0,0.03)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        function updateCalcDisplay() {
+            calcDisplay.innerText = calcVal;
+        }
 
-            // dây rõ hơn
-            ctx.lineWidth = 1.2;
-
-            for (let i = 0; i < nodes.length; i++) {
-                for (let j = i + 1; j < nodes.length; j++) {
-
-                    let dx = nodes[i].x - nodes[j].x;
-                    let dy = nodes[i].y - nodes[j].y;
-                    let dist = Math.sqrt(dx * dx + dy * dy);
-
-                    if (dist < 160) {
-                        // tăng độ sáng mạnh hơn
-                        let alpha = 1.2 - dist / 160;
-                        let neonColor = getComputedStyle(document.documentElement).getPropertyValue('--cyan-neon').trim();
-
-                        // convert hex -> rgba
-                        function hexToRgb(hex) {
-                            let r = parseInt(hex.substring(1, 3), 16);
-                            let g = parseInt(hex.substring(3, 5), 16);
-                            let b = parseInt(hex.substring(5, 7), 16);
-                            return `${r},${g},${b}`;
-                        }
-
-                        let rgb = hexToRgb(neonColor);
-
-                        ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
-
-                        ctx.beginPath();
-                        ctx.moveTo(nodes[i].x, nodes[i].y);
-                        ctx.lineTo(nodes[j].x, nodes[j].y);
-                        ctx.stroke();
-                    }
+        function calcInput(val) {
+            if (calcVal === "0" || calcVal === "Error") {
+                if (val === '.' || val === '+' || val === '*' || val === '/') {
+                    calcVal = "0" + val;
+                } else {
+                    calcVal = val;
+                }
+            } else {
+                const lastChar = calcVal.slice(-1);
+                const ops = ['+', '-', '*', '/'];
+                if (ops.includes(lastChar) && ops.includes(val)) {
+                    calcVal = calcVal.slice(0, -1) + val;
+                } else {
+                    calcVal += val;
                 }
             }
-
-            // node sáng + glow
-            nodes.forEach(p => {
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-                ctx.fillStyle = "#00f2fe";
-
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = "#00f2fe";
-
-                ctx.fill();
-
-                ctx.shadowBlur = 0; // reset
-            });
-
-            // di chuyển chậm hơn cho mượt
-            nodes.forEach(p => {
-                p.x += p.vx;
-                p.y += p.vy;
-
-                if (p.x <= 0 || p.x >= canvas.width) p.vx *= -1;
-                if (p.y <= 0 || p.y >= canvas.height) p.vy *= -1;
-            });
-
-            requestAnimationFrame(drawTech);
+            updateCalcDisplay();
         }
 
-        drawTech();
+        function calcClear() {
+            calcVal = "0";
+            updateCalcDisplay();
+        }
+
+        function calcBack() {
+            if (calcVal.length > 1) {
+                calcVal = calcVal.slice(0, -1);
+            } else {
+                calcVal = "0";
+            }
+            updateCalcDisplay();
+        }
+
+        function calcCalculate() {
+            try {
+                if (['+', '-', '*', '/'].includes(calcVal.slice(-1))) {
+                    calcVal = calcVal.slice(0, -1);
+                }
+                let res = new Function('return ' + calcVal)();
+                if (!isFinite(res) || isNaN(res)) res = "Error";
+
+                if (typeof res === 'number' && !Number.isInteger(res)) {
+                    res = Math.round(res * 10000) / 10000;
+                }
+                calcVal = String(res);
+            } catch (e) {
+                calcVal = "Error";
+            }
+            updateCalcDisplay();
+        }
+
+        // Ngăn nút bấm giữ focus
+        document.querySelectorAll('.calc-btn').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+        });
+
+        // LẮNG NGHE BÀN PHÍM
+        window.addEventListener('keydown', (e) => {
+            if (calculatorElem.classList.contains('hidden')) return;
+
+            if (document.activeElement.id === 'input' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') {
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') calcInput(e.key);
+            else if (e.key === '.') calcInput('.');
+            else if (e.key === '+') calcInput('+');
+            else if (e.key === '-') calcInput('-');
+            else if (e.key === '*') calcInput('*');
+            else if (e.key === '/') { e.preventDefault(); calcInput('/'); }
+            else if (e.key === 'Enter') { e.preventDefault(); calcCalculate(); }
+            else if (e.key === 'Backspace') { e.preventDefault(); calcBack(); }
+            else if (e.key === 'Delete' || e.key === 'Escape') { e.preventDefault(); calcClear(); }
+        });
+
+
+        // ============================================================
+        //  NỀN ĐỘNG ĐÊM MÙA ĐÔNG (TỐI ƯU BẰNG CỜ TRẠNG THÁI)
+        // ============================================================
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        const bgCanvas = document.createElement('canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        const santaCanvas = document.createElement('canvas');
+        santaCanvas.width = 400; santaCanvas.height = 250;
+        const santaCtx = santaCanvas.getContext('2d');
+
+        let stars = [];
+        let snowflakes = [];
+        let santaX = -450;
+        const santaStartY = 200;
+
+        let isProcessingFile = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            bgCanvas.width = canvas.width;
+            bgCanvas.height = canvas.height;
+            generateStars(); generateSnow(); renderBackground();
+        }
+
+        function generateStars() {
+            stars = [];
+            for (let i = 0; i < 50; i++) {
+                stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height * 0.6, r: Math.random() * 1.2 + 0.3, phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.001 + 0.0005 });
+            }
+        }
+
+        function generateSnow() {
+            snowflakes = [];
+            for (let i = 0; i < 80; i++) {
+                snowflakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.5 + 0.8, vy: Math.random() * 1.2 + 0.4, vx: Math.random() * 0.3 - 0.15, wobble: Math.random() * Math.PI * 2, wobbleSpeed: Math.random() * 0.015 + 0.005, alpha: Math.random() * 0.5 + 0.3 });
+            }
+        }
+
+        function drawMoon(g, w) {
+            const mx = w - 150, my = 120, mr = 45;
+            const glow = g.createRadialGradient(mx, my, 0, mx, my, mr * 4);
+            glow.addColorStop(0, 'rgba(255, 255, 230, 0.2)'); glow.addColorStop(1, 'rgba(255, 255, 230, 0)');
+            g.fillStyle = glow; g.beginPath(); g.arc(mx, my, mr * 4, 0, Math.PI * 2); g.fill();
+            const mG = g.createRadialGradient(mx - 15, my - 15, 5, mx, my, mr);
+            mG.addColorStop(0, '#ffffff'); mG.addColorStop(1, '#cbd5e1');
+            g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fillStyle = mG; g.fill();
+            g.fillStyle = 'rgba(148, 163, 184, 0.3)';
+            g.beginPath(); g.arc(mx - 15, my - 10, 10, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(mx + 15, my + 15, 8, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(mx + 10, my - 20, 5, 0, Math.PI * 2); g.fill();
+        }
+
+        function drawHouse(g, house, baseY) {
+            const x = house.x, y = baseY - house.h, w = house.w, h = house.h;
+            g.fillStyle = house.color; g.fillRect(x, y, w, h);
+            g.beginPath(); g.moveTo(x - 15, y); g.lineTo(x + w / 2, y - 50); g.lineTo(x + w + 15, y); g.closePath();
+            g.fillStyle = house.roofColor; g.fill();
+            g.beginPath(); g.moveTo(x - 15, y + 1); g.lineTo(x + w / 2, y - 50); g.lineTo(x + w + 15, y + 1); g.lineTo(x + w + 5, y + 5); g.lineTo(x + w / 2, y - 40); g.lineTo(x + 5, y + 5); g.closePath();
+            g.fillStyle = '#94a3b8'; g.fill();
+            if (house.chimney) {
+                g.fillStyle = '#334155'; g.fillRect(x + w - 35, y - 75, 18, 35);
+                g.fillStyle = '#cbd5e1'; g.fillRect(x + w - 38, y - 78, 24, 6);
+            }
+            if (house.windowLit) {
+                const winW = w * 0.25, winH = h * 0.2, winX = x + w / 2 - winW / 2, winY = y + h - winH - 15;
+                g.shadowBlur = 15; g.shadowColor = 'rgba(250, 204, 21, 0.5)';
+                g.fillStyle = '#fef08a'; g.fillRect(winX, winY, winW, winH); g.shadowBlur = 0;
+                g.strokeStyle = house.color; g.lineWidth = 3;
+                g.beginPath(); g.moveTo(winX + winW / 2, winY); g.lineTo(winX + winW / 2, winY + winH);
+                g.moveTo(winX, winY + winH / 2); g.lineTo(winX + winW, winY + winH / 2); g.stroke();
+            }
+            g.fillStyle = 'rgba(0, 0, 0, 0.7)'; g.fillRect(x + 20, y + h - 40, 25, 40);
+        }
+
+        function drawPineTree(g, x, baseY, size) {
+            g.fillStyle = '#1e293b'; g.fillRect(x - 6, baseY - size * 0.15, 12, size * 0.15);
+            for (let i = 0; i < 3; i++) {
+                const layerY = baseY - size * (0.15 + i * 0.22), layerW = size * (0.65 - i * 0.13), layerH = size * 0.35;
+                g.beginPath(); g.moveTo(x, layerY - layerH); g.lineTo(x - layerW, layerY); g.lineTo(x + layerW, layerY); g.closePath();
+                g.fillStyle = i === 2 ? '#064e3b' : (i === 1 ? '#022c22' : '#011912'); g.fill();
+                g.beginPath(); g.moveTo(x, layerY - layerH); g.lineTo(x - layerW * 0.55, layerY - layerH * 0.3); g.lineTo(x + layerW * 0.55, layerY - layerH * 0.3); g.closePath();
+                g.fillStyle = 'rgba(148, 163, 184, 0.6)'; g.fill();
+            }
+            g.fillStyle = '#fde047'; g.shadowBlur = 10; g.shadowColor = '#fde047';
+            const starY = baseY - size * 1.05;
+            g.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const angle = (i * Math.PI) / 5 - Math.PI / 2, radius = i % 2 === 0 ? 10 : 4.5;
+                const px = x + Math.cos(angle) * radius, py = starY + Math.sin(angle) * radius;
+                if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+            }
+            g.closePath(); g.fill(); g.shadowBlur = 0;
+        }
+
+        function drawGround(g, w, h) {
+            const groundY = h - 100;
+            const grad = g.createLinearGradient(0, groundY, 0, h);
+            grad.addColorStop(0, '#94a3b8'); grad.addColorStop(1, '#475569');
+            g.fillStyle = grad; g.beginPath(); g.moveTo(0, groundY + 20);
+            for (let x = 0; x <= w; x += 20) {
+                const y = groundY + Math.sin(x * 0.008) * 10 + Math.sin(x * 0.03) * 4; g.lineTo(x, y);
+            }
+            g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+        }
+
+        function renderBackground() {
+            const w = bgCanvas.width, h = bgCanvas.height;
+            const skyG = bgCtx.createLinearGradient(0, 0, 0, h);
+            skyG.addColorStop(0, '#020617'); skyG.addColorStop(0.4, '#0f172a'); skyG.addColorStop(1, '#1e293b');
+            bgCtx.fillStyle = skyG; bgCtx.fillRect(0, 0, w, h);
+            drawMoon(bgCtx, w);
+            const baseY = h - 90; let x = -30;
+            while (x < w + 50) {
+                const hw = Math.random() * 60 + 100, hh = Math.random() * 80 + 120;
+                const house = { x: x, w: hw, h: hh, color: Math.random() > 0.5 ? '#1e293b' : '#0f172a', roofColor: ['#0f172a', '#020617', '#1e293b'][Math.floor(Math.random() * 3)], windowLit: Math.random() > 0.3, chimney: Math.random() > 0.4 };
+                drawHouse(bgCtx, house, baseY); x += hw + Math.random() * 40 + 30;
+            }
+            for (let i = 0; i < 10; i++) {
+                drawPineTree(bgCtx, Math.random() * w, baseY + Math.random() * 10, Math.random() * 40 + 100);
+            }
+            drawGround(bgCtx, w, h);
+        }
+
+        function renderSantaToSprite() {
+            santaCtx.clearRect(0, 0, santaCanvas.width, santaCanvas.height);
+            santaCtx.save(); santaCtx.translate(200, 125);
+            const legOffset = 0;
+            santaCtx.strokeStyle = '#5a3a1a'; santaCtx.lineWidth = 6; santaCtx.lineCap = 'round';
+            santaCtx.beginPath();
+            santaCtx.moveTo(90, 30); santaCtx.lineTo(100, 60); santaCtx.lineTo(95, 75);
+            santaCtx.moveTo(50, 30); santaCtx.lineTo(40, 60); santaCtx.lineTo(45, 75);
+            santaCtx.stroke();
+            santaCtx.fillStyle = '#8b5a2b'; santaCtx.beginPath(); santaCtx.ellipse(70, 25, 40, 22, 0, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#c49a6c'; santaCtx.beginPath(); santaCtx.ellipse(70, 32, 30, 12, 0, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.strokeStyle = '#8b5a2b'; santaCtx.lineWidth = 7;
+            santaCtx.beginPath();
+            santaCtx.moveTo(95, 35); santaCtx.lineTo(105, 65); santaCtx.lineTo(100, 80);
+            santaCtx.moveTo(55, 35); santaCtx.lineTo(45, 65); santaCtx.lineTo(50, 80);
+            santaCtx.stroke();
+            santaCtx.fillStyle = '#222';
+            santaCtx.beginPath(); santaCtx.arc(95, 75, 4, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.arc(45, 75, 4, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.arc(100, 80, 4, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.arc(50, 80, 4, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#8b5a2b'; santaCtx.beginPath(); santaCtx.ellipse(30, 15, 8, 5, -0.5, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.moveTo(90, 15); santaCtx.quadraticCurveTo(115, -20, 115, -35); santaCtx.lineTo(95, -25); santaCtx.quadraticCurveTo(85, 0, 75, 10); santaCtx.closePath(); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.ellipse(115, -45, 20, 14, 0.2, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.beginPath(); santaCtx.ellipse(132, -38, 12, 8, 0.3, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = 'rgba(255, 26, 26, 0.3)'; santaCtx.beginPath(); santaCtx.arc(142, -36, 9, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#ff1a1a'; santaCtx.beginPath(); santaCtx.arc(142, -36, 5, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#000'; santaCtx.beginPath(); santaCtx.arc(120, -50, 2.5, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.strokeStyle = '#d4b48c'; santaCtx.lineWidth = 4; santaCtx.lineCap = 'round';
+            santaCtx.beginPath();
+            santaCtx.moveTo(110, -58); santaCtx.quadraticCurveTo(100, -85, 85, -90);
+            santaCtx.moveTo(103, -75); santaCtx.lineTo(90, -75);
+            santaCtx.moveTo(105, -65); santaCtx.lineTo(95, -65);
+            santaCtx.moveTo(120, -58); santaCtx.quadraticCurveTo(130, -85, 145, -90);
+            santaCtx.moveTo(126, -75); santaCtx.lineTo(140, -75);
+            santaCtx.moveTo(124, -65); santaCtx.lineTo(135, -65);
+            santaCtx.stroke();
+            santaCtx.strokeStyle = '#aaa'; santaCtx.lineWidth = 3;
+            santaCtx.beginPath(); santaCtx.moveTo(45, 20); santaCtx.lineTo(-10, 25); santaCtx.stroke();
+            santaCtx.fillStyle = '#c41e1e'; santaCtx.beginPath(); santaCtx.moveTo(-110, 15); santaCtx.lineTo(-15, 15); santaCtx.lineTo(-5, 45); santaCtx.lineTo(-90, 45); santaCtx.quadraticCurveTo(-120, 40, -110, 15); santaCtx.closePath(); santaCtx.fill();
+            santaCtx.strokeStyle = '#fff'; santaCtx.lineWidth = 3; santaCtx.stroke();
+            santaCtx.strokeStyle = '#ccc'; santaCtx.lineWidth = 4;
+            santaCtx.beginPath(); santaCtx.moveTo(-120, 55); santaCtx.quadraticCurveTo(-140, 55, -125, 35); santaCtx.lineTo(-15, 35); santaCtx.quadraticCurveTo(0, 35, 0, 45); santaCtx.stroke();
+            santaCtx.lineWidth = 3; santaCtx.strokeStyle = '#fff';
+            santaCtx.beginPath(); santaCtx.moveTo(-100, 45); santaCtx.lineTo(-100, 55); santaCtx.moveTo(-40, 45); santaCtx.lineTo(-40, 55); santaCtx.stroke();
+            santaCtx.fillStyle = '#6b3e1b'; santaCtx.beginPath(); santaCtx.ellipse(-90, 5, 18, 22, -0.2, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#e01020'; santaCtx.beginPath(); santaCtx.moveTo(-80, 0); santaCtx.lineTo(-50, 0); santaCtx.lineTo(-45, 25); santaCtx.lineTo(-85, 25); santaCtx.closePath(); santaCtx.fill();
+            santaCtx.fillStyle = '#111'; santaCtx.fillRect(-85, 15, 40, 6);
+            santaCtx.fillStyle = '#ffd700'; santaCtx.fillRect(-70, 14, 10, 8);
+            santaCtx.fillStyle = '#f5cba7'; santaCtx.beginPath(); santaCtx.arc(-65, -12, 12, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.fillStyle = '#e01020'; santaCtx.beginPath(); santaCtx.moveTo(-78, -15); santaCtx.quadraticCurveTo(-65, -40, -45, -18); santaCtx.lineTo(-50, -14); santaCtx.lineTo(-78, -14); santaCtx.closePath(); santaCtx.fill();
+            santaCtx.fillStyle = '#fff'; santaCtx.fillRect(-79, -18, 32, 6);
+            santaCtx.beginPath(); santaCtx.arc(-45, -18, 6, 0, Math.PI * 2); santaCtx.fillStyle = '#fff'; santaCtx.fill();
+            santaCtx.fillStyle = '#fff'; santaCtx.beginPath(); santaCtx.moveTo(-78, -5); santaCtx.quadraticCurveTo(-65, 15, -52, -5); santaCtx.closePath(); santaCtx.fill();
+            santaCtx.fillStyle = '#000'; santaCtx.beginPath(); santaCtx.arc(-60, -12, 1.5, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.strokeStyle = '#e01020'; santaCtx.lineWidth = 8; santaCtx.lineCap = 'round';
+            santaCtx.beginPath(); santaCtx.moveTo(-50, 5); santaCtx.lineTo(-25, 15); santaCtx.stroke();
+            santaCtx.fillStyle = '#fff'; santaCtx.beginPath(); santaCtx.arc(-25, 15, 5, 0, Math.PI * 2); santaCtx.fill();
+            santaCtx.restore();
+        }
+        renderSantaToSprite();
+
+        function animate(time) {
+            if (!isProcessingFile) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(bgCanvas, 0, 0);
+
+                stars.forEach(s => {
+                    const alpha = 0.2 + Math.abs(Math.sin(time * s.speed + s.phase)) * 0.5;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`; ctx.fill();
+                });
+
+                santaX += 1.5;
+                if (santaX > canvas.width + 450) santaX = -450;
+                const y = santaStartY + Math.sin(time * 0.0015) * 15;
+                ctx.drawImage(santaCanvas, santaX - 200, y - 125);
+
+                snowflakes.forEach(s => {
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`; ctx.fill();
+                    s.y += s.vy; s.x += s.vx + Math.sin(time * 0.001 + s.wobble) * 0.4; s.wobble += s.wobbleSpeed;
+                    if (s.y > canvas.height) { s.y = -10; s.x = Math.random() * canvas.width; }
+                    if (s.x > canvas.width) s.x = -5; if (s.x < -5) s.x = canvas.width;
+                });
+            }
+            requestAnimationFrame(animate);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        requestAnimationFrame(animate);
+
+        // ============================================================
+        //  LOGIC XỬ LÝ DOANH THU (BẤT ĐỒNG BỘ)
+        // ============================================================
 
         let themes = [
-            { main: "#00f2fe", glow: "rgba(0,242,254,0.5)" }, // cyan
-
-            { main: "#ff00ff", glow: "rgba(255,0,255,0.5)" }, // tím neon
-            { main: "#39ff14", glow: "rgba(57,255,20,0.5)" }, // xanh hacker
-            { main: "#ffaa00", glow: "rgba(255,170,0,0.5)" }, // cam
-            { main: "#ff1493", glow: "rgba(255,20,147,0.5)" }, // hồng đậm
-
-            { main: "#00ff00", glow: "rgba(0,255,0,0.5)" }, // xanh lá
-
-            { main: "#ff0000", glow: "rgba(255,0,0,0.5)" }, // đỏ
-
-            { main: "#ffd700", glow: "rgba(255,215,0,0.5)" }, // vàng
-
-            { main: "#8a2be2", glow: "rgba(138,43,226,0.5)" }, // tím đậm
-            { main: "#ff4500", glow: "rgba(255,69,0,0.5)" }, // đỏ cam
-            { main: "#ffffff", glow: "rgba(255,255,255,0.5)" }, // trắng
-
-            { main: "#ff66cc", glow: "rgba(255,102,204,0.5)" }, // hồng pastel
-            { main: "#66ffcc", glow: "rgba(102,255,204,0.5)" }, // mint
+            { main: "#38bdf8", glow: "rgba(56, 189, 248, 0.4)" },
+            { main: "#818cf8", glow: "rgba(129, 140, 248, 0.4)" },
+            { main: "#2dd4bf", glow: "rgba(45, 212, 191, 0.4)" },
+            { main: "#f472b6", glow: "rgba(244, 114, 182, 0.4)" },
+            { main: "#fbbf24", glow: "rgba(251, 191, 36, 0.4)" }
         ];
 
         let currentTheme = 0;
-        // --- LOGIC XỬ LÝ CHAT GỐC CỦA BẠN (GIỮ NGUYÊN) ---
-        let tienDichVu = 0;
-        let tienDoAn = 0;
-        let chenhlech = 0;
-        let tienMay = 0;
+        let tienDichVu = 0, tienDoAn = 0, chenhlech = 0, tienMay = 0;
 
         const messages = document.getElementById("messages");
         const input = document.getElementById("input");
@@ -616,158 +1200,104 @@
         function docFileText(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-
                 reader.onload = e => resolve(e.target.result);
                 reader.onerror = () => reject("Không đọc được file.");
-
                 reader.readAsText(file, "utf-8");
             });
         }
 
         async function docFileDocx(file) {
             const arrayBuffer = await file.arrayBuffer();
-
-            const result = await mammoth.extractRawText({
-                arrayBuffer: arrayBuffer
-            });
-
+            const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
             return result.value;
         }
 
         async function docFilePdf(file) {
-            if (!window.pdfjsLib) {
-                throw new Error("Chưa tải được thư viện PDF.js.");
-            }
-
-            pdfjsLib.GlobalWorkerOptions.workerSrc =
-                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
+            if (!window.pdfjsLib) throw new Error("Chưa tải được thư viện PDF.js.");
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
             let text = "";
-
             for (let i = 1; i <= pdf.numPages; i++) {
                 const page = await pdf.getPage(i);
                 const content = await page.getTextContent();
-
                 text += content.items.map(item => item.str).join(" ") + "\n";
             }
-
             return text;
         }
 
         async function docFileExcel(file) {
-            if (!window.XLSX) {
-                throw new Error("Chưa tải được thư viện XLSX.");
-            }
-
+            if (!window.XLSX) throw new Error("Chưa tải được thư viện XLSX.");
             const arrayBuffer = await file.arrayBuffer();
             const workbook = XLSX.read(arrayBuffer, { type: "array" });
-
             let text = "";
-
             workbook.SheetNames.forEach(sheetName => {
                 const sheet = workbook.Sheets[sheetName];
                 text += XLSX.utils.sheet_to_csv(sheet, { FS: " ", RS: "\n" }) + "\n";
             });
-
             return text;
         }
 
         fileInput.addEventListener("change", async function () {
-
             const file = this.files[0];
             if (!file) return;
-
             const name = file.name.toLowerCase();
             const ext = layDuoiFile(name);
 
             try {
+                isProcessingFile = true;
 
-                addMsg("📂 Đang đọc file: " + file.name, "bot");
+                addMsg(`📂 Đang đọc file: ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`, "bot");
+                await new Promise(r => setTimeout(r, 100));
 
                 let noiDung = "";
 
-                // TXT / CSV / LOG / HTML / RTF
                 if (["txt", "csv", "log", "html", "htm", "rtf"].includes(ext)) {
                     noiDung = await docFileText(file);
-                }
-
-                // WORD DOCX
-                else if (ext === "docx") {
+                } else if (ext === "docx") {
                     noiDung = await docFileDocx(file);
-                }
-
-                // PDF
-                else if (ext === "pdf") {
+                } else if (ext === "pdf") {
                     noiDung = await docFilePdf(file);
-                }
-
-                // EXCEL / WPS SPREADSHEET
-                else if (["xls", "xlsx", "xlsm", "csv", "ods"].includes(ext)) {
+                } else if (["xls", "xlsx", "xlsm", "csv", "ods"].includes(ext)) {
                     noiDung = await docFileExcel(file);
-                }
-
-                // FILE .DOC CŨ
-                else if (ext === "doc") {
-                    alert("File .doc cũ không đọc trực tiếp được trên trình duyệt.\n\nCách sửa:\n1. Mở file bằng Word hoặc WPS\n2. Bấm Save As / Lưu thành\n3. Chọn Word Document (*.docx)\n4. Chọn lại file .docx đó trong web");
-                    fileInput.value = "";
-                    return;
-                }
-
-                // FILE WPS GỐC
-                else if (ext === "wps") {
-                    alert("File .wps gốc không đọc trực tiếp được trên trình duyệt.\n\nCách sửa:\n1. Mở file bằng WPS\n2. Bấm Save As / Lưu thành\n3. Chọn .docx hoặc .xlsx\n4. Chọn lại file vừa lưu trong web");
-                    fileInput.value = "";
-                    return;
-                }
-
-                else {
-                    // thử đọc như file chữ thường
+                } else if (ext === "doc" || ext === "wps") {
+                    alert("File .doc/.wps không đọc trực tiếp được. Hãy lưu thành .docx/.xlsx rồi thử lại.");
+                    fileInput.value = ""; isProcessingFile = false; return;
+                } else {
                     noiDung = await docFileText(file);
                 }
 
                 noiDung = noiDung.trim();
-
                 if (!noiDung) {
-                    alert("Đọc được file nhưng không thấy nội dung chữ.\nCó thể file là ảnh scan hoặc định dạng không hỗ trợ.");
-                    fileInput.value = "";
-                    return;
+                    alert("File không có nội dung chữ.");
+                    fileInput.value = ""; isProcessingFile = false; return;
                 }
 
-                input.value = noiDung;
+                addMsg(`📄 Đã nhận dữ liệu từ file: ${file.name}`, "user");
+                addMsg(`⏳ Đang phân tích doanh thu...`, "bot");
+                await new Promise(r => setTimeout(r, 100));
 
-                send();
+                let result = await phanTichDoanhThuAsync(noiDung);
+                addMsg(result, "bot");
 
             } catch (err) {
-
                 console.error(err);
-
-                alert("Không đọc được file này.\n\nTên file: " + file.name + "\nĐuôi file: ." + ext + "\n\nNếu là .doc hoặc .wps thì hãy lưu lại thành .docx rồi thử lại.");
-
+                alert("Lỗi đọc file: " + err.message);
+            } finally {
+                isProcessingFile = false;
+                fileInput.value = "";
             }
-
-            fileInput.value = "";
         });
 
-        let kiemSoBanMode = false;
-        let kiemStep = 0;
-        let kiemTienMode = false;
-        let kiemTienStep = 0;
-        let soDuCuoi = 0;
-        let soDuTruoc = 0;
-        let tienMomo = 0;
+        let kiemSoBanMode = false, kiemStep = 0, kiemTienMode = false, kiemTienStep = 0;
+        let soDuCuoi = 0, soDuTruoc = 0, tienMomo = 0;
 
         let kiemItems = [
-            /* { name: "🥤 Nước 10k", gia: 10000 }, */
             { name: "🥤 Nước 12k", gia: 12000, type: "nuoc12" },
             { name: "🥤 Nước 14k", gia: 14000 },
             { name: "🥤 Nước 15k", gia: 15000 },
             { name: "🥤 Nước 20k", gia: 20000 },
-
             { name: "🍜 Tổng mỳ", gia: 0, type: "my" },
-
             { name: "🍙 Kimbap", gia: 20000 },
             { name: "🌭 Xúc xích", gia: 10000 },
             { name: "🥚 Trứng", gia: 10000 },
@@ -777,16 +1307,12 @@
             { name: "🍚 Cơm rang", gia: 30000 }
         ];
 
-        let tongMyTam = 0;
-        let tongNuoc12Tam = 0;
-        let tongTien = 0;
-        let dangMenuKetThuc = false;
-        let dangNhapComboNuoc10 = false;
-        let dangNhapMyNuoc = false;
+        let tongMyTam = 0, tongNuoc12Tam = 0, tongTien = 0;
+        let dangMenuKetThuc = false, dangNhapComboNuoc10 = false, dangNhapMyNuoc = false;
+
         input.addEventListener("keydown", function (e) {
             if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault(); // không xuống dòng
-                send(); // gửi tin nhắn
+                e.preventDefault(); send();
             }
         });
 
@@ -798,207 +1324,99 @@
             messages.scrollTop = messages.scrollHeight;
         }
 
-        function phanTichDoanhThu(text) {
-            let nuoc12 = 0, tien12 = 0;
-            let comboNuoc10 = 0;
-            let nuoc14 = 0, tien14 = 0;
-            let nuoc15 = 0, tien15 = 0;
-            let nuoc20 = 0, tien20 = 0;
-
-            let myNuoc = 0, tienMyNuoc = 0;
-            let myXao = 0, tienMyXao = 0;
-
-            let kimbap = 0, tienKimbap = 0;
-            let xucxich = 0, tienXucxich = 0;
-            let trung = 0, tienTrung = 0;
-            let kem = 0, tienKem = 0;
-            let snack = 0, tienSnack = 0;
-            let thuoc = 0, tienThuoc = 0;
+        async function phanTichDoanhThuAsync(text) {
+            let nuoc12 = 0, tien12 = 0, comboNuoc10 = 0, nuoc14 = 0, tien14 = 0;
+            let nuoc15 = 0, tien15 = 0, nuoc20 = 0, tien20 = 0;
+            let myNuoc = 0, tienMyNuoc = 0, myXao = 0, tienMyXao = 0;
+            let kimbap = 0, tienKimbap = 0, xucxich = 0, tienXucxich = 0;
+            let trung = 0, tienTrung = 0, kem = 0, tienKem = 0;
+            let snack = 0, tienSnack = 0, thuoc = 0, tienThuoc = 0;
             let comRang = 0, tienComRang = 0;
 
-            let clean = text.replace(/\s+/g, " ").trim();
-
-            // Chuyển tiền về số nguyên
             function docTien(value) {
                 return parseInt(String(value).replace(/[.,]/g, ""), 10) || 0;
             }
 
-            // Lấy tổng báo cáo
             let tongBaoCao = 0;
-            let tongCuoi = clean.match(/Tổng\s+cộng\s*:?\s*([\d.,]+)\s*$/i);
+            let tongCuoi = text.match(/Tổng\s+cộng\s*:?\s*([\d.,]+)\s*$/i);
+            if (tongCuoi) tongBaoCao = docTien(tongCuoi[1]);
 
-            if (tongCuoi) {
-                tongBaoCao = docTien(tongCuoi[1]);
-            }
-
-            // Đọc từng dòng hàng bán
-            let regex = /Tổng\s+cộng:\s*(.*?)\s+(\d+)\s+([\d.,]+)\s+(NHANVIEN|ADMIN)/gi;
-
-            let match;
+            let lines = text.split('\n');
             let soDongDocDuoc = 0;
 
-            while ((match = regex.exec(clean)) !== null) {
-                soDongDocDuoc++;
+            const CHUNK_SIZE = 1000;
+            for (let i = 0; i < lines.length; i += CHUNK_SIZE) {
+                let chunk = lines.slice(i, i + CHUNK_SIZE).join(' ');
 
-                let ten = match[1].toUpperCase().trim();
-                let soLuong = parseInt(match[2], 10);
-                let tien = docTien(match[3]);
+                let regex = /Tổng\s+cộng:\s*(.*?)\s+(\d+)\s+([\d.,]+)\s+(NHANVIEN|ADMIN)/gi;
+                let match;
 
-                if (!soLuong || soLuong <= 0) continue;
+                while ((match = regex.exec(chunk)) !== null) {
+                    soDongDocDuoc++;
+                    let ten = match[1].toUpperCase().trim();
+                    let soLuong = parseInt(match[2], 10);
+                    let tien = docTien(match[3]);
+                    if (!soLuong || soLuong <= 0) continue;
 
-                // ===== NƯỚC =====
-                if (/AQUA|STING|PEPSI|COCA|MIRINDA|SPRITE|REVIVE|RIVIVE|ROCK|ROCKSTSAR|OLONG|O LONG|TRA|TRÀ|COZY|SUA|SỮA|SỬA|NUTRI|TRAU|TRÂU|HUC|HÚC|BO HUC|BÒ HÚC/i.test(ten)) {
-
-                    if (tien === 0) {
-                        comboNuoc10 += soLuong;
-                    } else {
-                        let gia = tien / soLuong;
-
-                        if (gia <= 12000) {
-                            nuoc12 += soLuong;
-                            tien12 += tien;
-                        } else if (gia <= 14000) {
-                            nuoc14 += soLuong;
-                            tien14 += tien;
-                        } else if (gia <= 15000) {
-                            nuoc15 += soLuong;
-                            tien15 += tien;
-                        } else {
-                            nuoc20 += soLuong;
-                            tien20 += tien;
+                    if (/AQUA|STING|PEPSI|COCA|MIRINDA|SPRITE|REVIVE|RIVIVE|ROCK|ROCKSTSAR|OLONG|O LONG|TRA|TRÀ|COZY|SUA|SỮA|SỬA|NUTRI|TRAU|TRÂU|HUC|HÚC|BO HUC|BÒ HÚC/i.test(ten)) {
+                        if (tien === 0) { comboNuoc10 += soLuong; }
+                        else {
+                            let gia = tien / soLuong;
+                            if (gia <= 12000) { nuoc12 += soLuong; tien12 += tien; }
+                            else if (gia <= 14000) { nuoc14 += soLuong; tien14 += tien; }
+                            else if (gia <= 15000) { nuoc15 += soLuong; tien15 += tien; }
+                            else { nuoc20 += soLuong; tien20 += tien; }
                         }
+                        continue;
                     }
 
-                    continue;
-                }
+                    if (/MY|MỲ/i.test(ten)) {
+                        let laMyXao = /XAO|XÀO/i.test(ten);
+                        let coTrung = /TRUNG|TRỨNG|OP LA|ỐP LA|LUOT|LUỘC/i.test(ten);
+                        let coXucXich = /XUC XICH|XÚC XÍCH/i.test(ten);
+                        let tienNen = (laMyXao ? 20000 : 10000) * soLuong;
+                        let soMonThem = (coTrung ? 1 : 0) + (coXucXich ? 1 : 0);
+                        let tienMonThem = Math.max(0, tien - tienNen);
+                        let tienMy = tien - tienMonThem;
 
-                // ===== MỲ =====
-                if (/MY|MỲ/i.test(ten)) {
-                    let laMyXao = /XAO|XÀO/i.test(ten);
-                    let coTrung = /TRUNG|TRỨNG|OP LA|ỐP LA|LUOT|LUỘC/i.test(ten);
-                    let coXucXich = /XUC XICH|XÚC XÍCH/i.test(ten);
+                        if (laMyXao) { myXao += soLuong; tienMyXao += tienMy; }
+                        else { myNuoc += soLuong; tienMyNuoc += tienMy; }
+                        if (coTrung) trung += soLuong;
+                        if (coXucXich) xucxich += soLuong;
 
-                    let tienNen = (laMyXao ? 20000 : 10000) * soLuong;
-                    let soMonThem = (coTrung ? 1 : 0) + (coXucXich ? 1 : 0);
-
-                    // Phân bổ tiền dòng mỳ, không cộng trùng tiền
-                    let tienMonThem = Math.max(0, tien - tienNen);
-                    let tienMy = tien - tienMonThem;
-
-                    if (laMyXao) {
-                        myXao += soLuong;
-                        tienMyXao += tienMy;
-                    } else {
-                        myNuoc += soLuong;
-                        tienMyNuoc += tienMy;
-                    }
-
-                    if (coTrung) {
-                        trung += soLuong;
-                    }
-
-                    if (coXucXich) {
-                        xucxich += soLuong;
-                    }
-
-                    if (soMonThem > 0) {
-                        if (coTrung && coXucXich) {
-                            tienTrung += Math.round(tienMonThem / 2);
-                            tienXucxich += tienMonThem - Math.round(tienMonThem / 2);
-                        } else if (coTrung) {
-                            tienTrung += tienMonThem;
-                        } else {
-                            tienXucxich += tienMonThem;
+                        if (soMonThem > 0) {
+                            if (coTrung && coXucXich) {
+                                tienTrung += Math.round(tienMonThem / 2);
+                                tienXucxich += tienMonThem - Math.round(tienMonThem / 2);
+                            } else if (coTrung) { tienTrung += tienMonThem; }
+                            else { tienXucxich += tienMonThem; }
                         }
+                        continue;
                     }
 
-                    continue;
+                    if (/KIMBAP/i.test(ten)) { kimbap += soLuong; tienKimbap += tien; continue; }
+                    if (/XUC XICH|XÚC XÍCH/i.test(ten)) { xucxich += soLuong; tienXucxich += tien; continue; }
+                    if (/TRUNG|TRỨNG|OP LA|ỐP LA|LUOT|LUỘC/i.test(ten)) { trung += soLuong; tienTrung += tien; continue; }
+                    if (/KEM/i.test(ten)) { kem += soLuong; tienKem += tien; continue; }
+                    if (/BIM|SNACK/i.test(ten)) { snack += soLuong; tienSnack += tien; continue; }
+                    if (/THUOC|THUỐC/i.test(ten)) { thuoc += soLuong; tienThuoc += tien; continue; }
+                    if (/COM RANG|CƠM RANG/i.test(ten)) { comRang += soLuong; tienComRang += tien; continue; }
                 }
-
-                // ===== KIMBAP =====
-                if (/KIMBAP/i.test(ten)) {
-                    kimbap += soLuong;
-                    tienKimbap += tien;
-                    continue;
-                }
-
-                // ===== XÚC XÍCH =====
-                if (/XUC XICH|XÚC XÍCH/i.test(ten)) {
-                    xucxich += soLuong;
-                    tienXucxich += tien;
-                    continue;
-                }
-
-                // ===== TRỨNG =====
-                if (/TRUNG|TRỨNG|OP LA|ỐP LA|LUOT|LUỘC/i.test(ten)) {
-                    trung += soLuong;
-                    tienTrung += tien;
-                    continue;
-                }
-
-                // ===== KEM =====
-                if (/KEM/i.test(ten)) {
-                    kem += soLuong;
-                    tienKem += tien;
-                    continue;
-                }
-
-                // ===== SNACK =====
-                if (/BIM|SNACK/i.test(ten)) {
-                    snack += soLuong;
-                    tienSnack += tien;
-                    continue;
-                }
-
-                // ===== THUỐC =====
-                if (/THUOC|THUỐC/i.test(ten)) {
-                    thuoc += soLuong;
-                    tienThuoc += tien;
-                    continue;
-                }
-
-                // ===== CƠM RANG =====
-                if (/COM RANG|CƠM RANG/i.test(ten)) {
-                    comRang += soLuong;
-                    tienComRang += tien;
-                    continue;
-                }
+                await new Promise(r => setTimeout(r, 0));
             }
 
-            let tongMy = myNuoc + myXao;
-            let tienTongMy = tienMyNuoc + tienMyXao;
-
-            let tongAI =
-                tien12 + tien14 + tien15 + tien20 +
-                tienMyNuoc + tienMyXao +
-                tienKimbap + tienXucxich + tienTrung +
-                tienKem + tienSnack + tienThuoc + tienComRang;
+            let tongMy = myNuoc + myXao, tienTongMy = tienMyNuoc + tienMyXao;
+            let tongAI = tien12 + tien14 + tien15 + tien20 + tienMyNuoc + tienMyXao + tienKimbap + tienXucxich + tienTrung + tienKem + tienSnack + tienThuoc + tienComRang;
 
             let kiemTra = "";
-
             if (tongBaoCao > 0 && tongBaoCao !== tongAI) {
-                kiemTra =
-                    `⚠️ PHÁT HIỆN CHÊNH LỆCH DOANH THU
-🚫 Hãy kiểm tra lại báo cáo gốc!
-📄 Tổng báo cáo: ${tongBaoCao.toLocaleString("vi-VN")} đ
-🤖 AI tính: ${tongAI.toLocaleString("vi-VN")} đ
-📌 Chênh lệch: ${(tongAI - tongBaoCao).toLocaleString("vi-VN")} đ
-
-`;
+                kiemTra = `⚠️ PHÁT HIỆN CHÊNH LỆCH DOANH THU\n🚫 Hãy kiểm tra lại báo cáo gốc!\n📄 Tổng báo cáo: ${tongBaoCao.toLocaleString("vi-VN")} đ\n🤖 AI tính: ${tongAI.toLocaleString("vi-VN")} đ\n📌 Chênh lệch: ${(tongAI - tongBaoCao).toLocaleString("vi-VN")} đ\n\n`;
             }
+            if (soDongDocDuoc === 0) kiemTra = "⚠️ Không đọc được dòng hàng bán nào. Hãy kiểm tra định dạng báo cáo.\n";
 
-            if (soDongDocDuoc === 0) {
-                kiemTra =
-                    "⚠️ Không đọc được dòng hàng bán nào. Hãy kiểm tra định dạng báo cáo.\n";
-            }
-
-            // Lấy thời gian ca
             let thoiGianCa = "";
             const tg = text.match(/Từ:\s*(.*?)\s*-\s*Đến:\s*(.*?)(?=\s*Tên dịch vụ|$)/i);
-
-            if (tg) {
-                thoiGianCa = `📅 ${tg[1]} - ${tg[2]}`;
-            }
+            if (tg) thoiGianCa = `📅 ${tg[1]} - ${tg[2]}`;
 
             return `📊 PHÂN TÍCH DOANH THU
 ----------------------------
@@ -1028,730 +1446,232 @@ ${kiemTra}`;
         }
 
         function resetAll() {
-            // tắt mode
-            kiemSoBanMode = false;
-            kiemTienMode = false;
-
-            // reset step
-            kiemStep = 0;
-            kiemTienStep = 0;
-
-            // reset kiểm sổ
-            tongMyTam = 0;
-            tongNuoc12Tam = 0;
-            tongTien = 0;
-            tienDoAn = 0;
-            tienMay = 0;
-
-            // reset kiểm tiền
-            soDuCuoi = 0;
-            soDuTruoc = 0;
-            tienMomo = 0;
-
-            // reset trạng thái phụ
-            dangNhapComboNuoc10 = false;
-            dangNhapMyNuoc = false;
-
-            dangMenuKetThuc = false;
+            kiemSoBanMode = false; kiemTienMode = false; kiemStep = 0; kiemTienStep = 0;
+            tongMyTam = 0; tongNuoc12Tam = 0; tongTien = 0; tienDoAn = 0; tienMay = 0;
+            soDuCuoi = 0; soDuTruoc = 0; tienMomo = 0;
+            dangNhapComboNuoc10 = false; dangNhapMyNuoc = false; dangMenuKetThuc = false;
         }
 
-        function send() {
-
+        async function send() {
             let text = input.value.trim();
             if (!text) return;
-
             addMsg(text, "user");
 
-            // ===== KIỂM TRA LỆNH KHÔNG TỒN TẠI =====
-            if (text.startsWith("/")
-                && text !== "/kiemsoban"
-                && text !== "/kiemtien"
-                && text !== "/help"
-                && text !== "/thoat"
-                && text !== "/back"
-                && text !== "//"
-                && text !== "/load"
-            ) {
+            if (text.startsWith("/") && text !== "/kiemsoban" && text !== "/kiemtien" && text !== "/help" && text !== "/thoat" && text !== "/back" && text !== "//" && text !== "/load") {
                 addMsg("❌ Lệnh không tồn tại\n📌 Gõ /help để xem hướng dẫn", "bot");
-
                 input.value = "";
-
-                // ❗ CHỈ return nếu KHÔNG đang ở mode
-                if (!kiemSoBanMode && !kiemTienMode) {
-                    return;
-                }
+                if (!kiemSoBanMode && !kiemTienMode) return;
             }
 
-            // ===== LỆNH QUAY LẠI =====
             if (text == "/back" || text == "//") {
-
                 addMsg("↩️ Đã quay lại nhập lại từ đầu", "bot");
-
-                // ===== nếu đang kiểm sổ =====
                 if (kiemSoBanMode) {
-
-                    kiemStep = -1;
-                    tongTien = 0;
-                    tienDoAn = 0;
-                    tongMyTam = 0;
-                    tongNuoc12Tam = 0;
-
-                    setTimeout(() => {
-                        addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot");
-                    }, 300);
-
+                    kiemStep = -1; tongTien = 0; tienDoAn = 0; tongMyTam = 0; tongNuoc12Tam = 0;
+                    setTimeout(() => addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot"), 300);
+                } else if (kiemTienMode) {
+                    kiemTienStep = 1; soDuCuoi = 0; soDuTruoc = 0; tienMomo = 0;
+                    setTimeout(() => addMsg("👉 Nhập số dư cuối", "bot"), 300);
                 }
-
-                // ===== nếu đang kiểm tiền =====
-                else if (kiemTienMode) {
-
-                    kiemTienStep = 1;
-                    soDuCuoi = 0;
-                    soDuTruoc = 0;
-                    tienMomo = 0;
-
-                    setTimeout(() => {
-                        addMsg("👉 Nhập số dư cuối", "bot");
-                    }, 300);
-
-                }
-
-                input.value = "";
-                return;
+                input.value = ""; return;
             }
 
-            // ===== LỆNH THOÁT =====
             if (text == "/thoat") {
-
-                // reset tất cả mode
-                kiemSoBanMode = false;
-                kiemTienMode = false;
-                dangMenuKetThuc = false;
-
-                // reset step
-                kiemStep = 0;
-                kiemTienStep = 0;
-
-                // reset dữ liệu kiểm sổ
-                tongMyTam = 0;
-                tongNuoc12Tam = 0;
-                tongTien = 0;
-                tienDoAn = 0;
-
-                // reset dữ liệu kiểm tiền
-                soDuCuoi = 0;
-                soDuTruoc = 0;
-                tienMomo = 0;
-
-                // reset trạng thái phụ
-                dangNhapComboNuoc10 = false;
-                dangNhapMyNuoc = false;
-
-                addMsg("❌ Đã thoát toàn bộ chế độ\n📊 Trở về phân tích doanh thu", "bot");
-
-                input.value = "";
-                return;
+                resetAll(); addMsg("❌ Đã thoát toàn bộ chế độ\n📊 Trở về phân tích doanh thu", "bot");
+                input.value = ""; return;
             }
 
-            // ===== LỆNH HELP =====
             if (text == "/help") {
-
-                // reset về trạng thái thường
                 resetAll();
-
-                addMsg(
-                    `📖 HƯỚNG DẪN SỬ DỤNG
-━━━━━━━━━━━━━━━━━━━
-📊 MẶC ĐỊNH
-→ Dán hàng bán cho AI phân tích
-
-💰 /kiemsoban
-→ Kiểm tiền số bán đủ hoặc thiếu
-
-💵 /kiemtien
-→ Kiểm tổng doanh thu cuối ca
-
-↩️ /back hoặc //
-⚠️ Nếu nhập sai trong /kiemsoban hoặc /kiemtien
-→ dùng /back hoặc // để nhập lại từ đầu
-
-📌 /help
-→ Xem hướng dẫn
-
-❌ /thoat
-→ Thoát toàn bộ chế độ
-
-🔄 /load
-→ Để tải lại trang cho gọn
-━━━━━━━━━━━━━━━━━━━`,
-                    "bot");
-
-                input.value = "";
-                return;
+                addMsg(`📖 HƯỚNG DẪN SỬ DỤNG\n━━━━━━━━━━━━━━━━━━━\n📊 MẶC ĐỊNH\n→ Dán hàng bán cho AI phân tích\n\n💰 /kiemsoban\n→ Kiểm tiền số bán đủ hoặc thiếu\n\n💵 /kiemtien\n→ Kiểm tổng doanh thu cuối ca\n\n↩️ /back hoặc //\n⚠️ Nếu nhập sai trong /kiemsoban hoặc /kiemtien\n→ dùng /back hoặc // để nhập lại từ đầu\n\n📌 /help\n→ Xem hướng dẫn\n\n❌ /thoat\n→ Thoát toàn bộ chế độ\n\n🔄 /load\n→ Để tải lại trang cho gọn\n━━━━━━━━━━━━━━━━━━━`, "bot");
+                input.value = ""; return;
             }
 
-            // ===== LỆNH LOAD LẠI TRANG =====
             if (text == "/load") {
-
-                addMsg("🔄 Đang tải lại trang...", "bot");
-
-                // đánh dấu bỏ qua loading
-                localStorage.setItem("skipLoad", "true");
-
-                setTimeout(() => {
-                    location.reload();
-                }, 300);
-
-                input.value = "";
-                return;
+                addMsg("🔄 Đang tải lại trang...", "bot"); localStorage.setItem("skipLoad", "true");
+                setTimeout(() => location.reload(), 300); input.value = ""; return;
             }
 
-            // ===== LỆNH KIỂM SỔ BÁN =====
             if (text == "/kiemsoban") {
-
-                resetAll(); // 💥 QUAN TRỌNG
-
-                kiemSoBanMode = true;
-                kiemStep = -1;
-
+                resetAll(); kiemSoBanMode = true; kiemStep = -1;
                 addMsg("🔄 Đã chuyển sang chế độ KIỂM SỔ", "bot");
-
-                setTimeout(() => {
-                    addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot");
-                }, 300);
-
-                input.value = "";
-                return;
+                setTimeout(() => addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot"), 300);
+                input.value = ""; return;
             }
 
-            // ===== LỆNH KIỂM TIỀN =====
             if (text == "/kiemtien") {
-
-                resetAll(); // 💥 QUAN TRỌNG
-
-                kiemTienMode = true;
-                kiemTienStep = 1;
-
+                resetAll(); kiemTienMode = true; kiemTienStep = 1;
                 addMsg("🔄 Đã chuyển sang chế độ KIỂM TIỀN", "bot");
-
-                setTimeout(() => {
-                    addMsg("👉 Nhập số dư cuối", "bot");
-                }, 300);
-
-                input.value = "";
-                return;
+                setTimeout(() => addMsg("👉 Nhập số dư cuối", "bot"), 300);
+                input.value = ""; return;
             }
 
-            // ===== MENU SAU KHI KIỂM XONG =====
             if (dangMenuKetThuc) {
-
-                // ===== MENU KIỂM SỔ =====
                 if (dangMenuKetThuc === true) {
-
                     if (text === "1") {
-                        dangMenuKetThuc = false;
-                        kiemSoBanMode = true;
-                        kiemStep = -1;
-                        tongTien = 0;
-
+                        dangMenuKetThuc = false; kiemSoBanMode = true; kiemStep = -1; tongTien = 0;
                         addMsg("🔄 Bắt đầu kiểm sổ mới", "bot");
-
-                        setTimeout(() => {
-                            addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot");
-                        }, 300);
-
-                        input.value = "";
-                        return;
+                        setTimeout(() => addMsg("💰 Nhập số tiền dịch vụ ở trên máy", "bot"), 300);
+                        input.value = ""; return;
                     }
-
                     if (text === "2") {
-                        dangMenuKetThuc = false;
-
-                        // reset toàn bộ trạng thái
-                        kiemSoBanMode = false;
-                        kiemTienMode = false;
-
-                        kiemStep = 0;
-                        kiemTienStep = 0;
-
-                        tongNuoc12Tam = 0;
-                        tongMyTam = 0;
-
-                        dangNhapComboNuoc10 = false;
-                        dangNhapMyNuoc = false;
-
-                        addMsg("👋 Đã thoát chế độ kiểm sổ", "bot");
-
-                        input.value = "";
-                        return;
+                        dangMenuKetThuc = false; resetAll(); addMsg("👋 Đã thoát chế độ kiểm sổ", "bot");
+                        input.value = ""; return;
                     }
                 }
-
-                // ===== MENU KIỂM TIỀN =====
                 if (dangMenuKetThuc === "kiemtien") {
-
                     if (text === "1") {
-                        dangMenuKetThuc = false;
-
-                        kiemTienMode = true;
-                        kiemTienStep = 1;
-
+                        dangMenuKetThuc = false; kiemTienMode = true; kiemTienStep = 1;
                         addMsg("🔄 Bắt đầu kiểm tiền mới", "bot");
-
-                        setTimeout(() => {
-                            addMsg("👉 Nhập số dư cuối", "bot");
-                        }, 300);
-
-                        input.value = "";
-                        return;
+                        setTimeout(() => addMsg("👉 Nhập số dư cuối", "bot"), 300);
+                        input.value = ""; return;
                     }
-
                     if (text === "2") {
-                        dangMenuKetThuc = false;
-
-                        kiemTienMode = false;
-                        kiemSoBanMode = false;
-
-                        kiemStep = 0;
-                        kiemTienStep = 0;
-
-                        addMsg("👋 Đã thoát chế độ kiểm tiền", "bot");
-
-                        input.value = "";
-                        return;
+                        dangMenuKetThuc = false; resetAll(); addMsg("👋 Đã thoát chế độ kiểm tiền", "bot");
+                        input.value = ""; return;
                     }
                 }
-
-                addMsg("⚠️ Vui lòng nhập 1 hoặc 2", "bot");
-
-                input.value = "";
-                return;
+                addMsg("⚠️ Vui lòng nhập 1 hoặc 2", "bot"); input.value = ""; return;
             }
 
-            // ===== CHẾ ĐỘ KIỂM TIỀN =====
             if (kiemTienMode) {
-
                 let so = parseFloat(text);
-
-                if (isNaN(so)) {
-                    addMsg("⚠️ Vui lòng nhập số hợp lệ", "bot");
-                    input.value = "";
-                    return;
-                }
-
-                // BƯỚC 1: SỐ DƯ CUỐI
+                if (isNaN(so)) { addMsg("⚠️ Vui lòng nhập số hợp lệ", "bot"); input.value = ""; return; }
                 if (kiemTienStep === 1) {
-                    soDuCuoi = so;
-                    kiemTienStep = 2;
-
-                    addMsg(`💰 Số dư cuối: ${soDuCuoi}`, "bot");
-
-                    setTimeout(() => {
-                        addMsg("👉 Nhập số dư ca trước", "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
+                    soDuCuoi = so; kiemTienStep = 2; addMsg(`💰 Số dư cuối: ${soDuCuoi}`, "bot");
+                    setTimeout(() => addMsg("👉 Nhập số dư ca trước", "bot"), 300); input.value = ""; return;
                 }
-
-                // BƯỚC 2: SỐ DƯ CA TRƯỚC
                 if (kiemTienStep === 2) {
-                    soDuTruoc = so;
-                    kiemTienStep = 3;
-
-                    addMsg(`💰 Số dư ca trước: ${soDuTruoc}`, "bot");
-
-                    setTimeout(() => {
-                        addMsg("👉 Nhập số tiền trong MoMo", "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
+                    soDuTruoc = so; kiemTienStep = 3; addMsg(`💰 Số dư ca trước: ${soDuTruoc}`, "bot");
+                    setTimeout(() => addMsg("👉 Nhập số tiền trong MoMo", "bot"), 300); input.value = ""; return;
                 }
-
-                // BƯỚC 3: MOMO
                 if (kiemTienStep === 3) {
-                    tienMomo = so;
-                    kiemTienStep = 4;
-
-                    addMsg(`📱 Tiền MoMo: ${tienMomo}`, "bot");
-
-                    setTimeout(() => {
-                        addMsg("👉 Nhập tổng doanh thu", "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
+                    tienMomo = so; kiemTienStep = 4; addMsg(`📱 Tiền MoMo: ${tienMomo}`, "bot");
+                    setTimeout(() => addMsg("👉 Nhập tổng doanh thu", "bot"), 300); input.value = ""; return;
                 }
-
-                // BƯỚC 4: TÍNH TOÁN CHUẨN
                 if (kiemTienStep === 4) {
-                    let tongDoanhThu = so;
-
-                    let ketqua = soDuCuoi - soDuTruoc;
-                    let tongMoi = ketqua + tienMomo;
-                    let tienMat = tongDoanhThu - tongMoi;
-
-                    addMsg(
-                        `📊 CÔNG THỨC
-------------------------
-💰 Tổng doanh thu : ${tongDoanhThu}
-
-📈 Kết quả 1        : ${soDuCuoi} - ${soDuTruoc} = ${ketqua}
-📱 MoMo           : ${tienMomo}
-
-📊 Tổng (Momo + Kết quả 2): ${tienMomo} + ${ketqua} = ${tongMoi}
-
-💵 Tiền mặt       : ${tongDoanhThu} - ${tongMoi} = ${tienMat}
-------------------------`,
-                        "bot");
-
-                    // 👉 thêm dòng này
-                    setTimeout(() => {
-                        addMsg(
-                            `✅ KẾT QUẢ
-------------------------
-Doanh thu: ${tongDoanhThu}
-Chuyển khoản: ${tienMomo} + ${ketqua}
-Tiền mặt: ${tienMat}
-------------------------`, "bot");
-                    }, 300);
-
-                    // hiển thị menu giống kiểm sổ
-                    setTimeout(() => {
-                        addMsg(`📋 Bạn muốn làm gì tiếp?
-
-1️⃣ Kiểm tiền lại từ đầu
-2️⃣ Thoát chế độ kiểm tiền`, "bot");
-
-                        dangMenuKetThuc = "kiemtien";
-                    }, 300);
-
-                    // reset step nhưng giữ menu
-                    kiemTienMode = false;
-                    kiemTienStep = 0;
-
-                    input.value = "";
-                    return;
+                    let tongDoanhThu = so, ketqua = soDuCuoi - soDuTruoc, tongMoi = ketqua + tienMomo, tienMat = tongDoanhThu - tongMoi;
+                    addMsg(`📊 CÔNG THỨC\n------------------------\n💰 Tổng doanh thu : ${tongDoanhThu}\n\n📈 Kết quả 1        : ${soDuCuoi} - ${soDuTruoc} = ${ketqua}\n📱 MoMo           : ${tienMomo}\n\n📊 Tổng (Momo + Kết quả 2): ${tienMomo} + ${ketqua} = ${tongMoi}\n\n💵 Tiền mặt       : ${tongDoanhThu} - ${tongMoi} = ${tienMat}\n------------------------`, "bot");
+                    setTimeout(() => { addMsg(`✅ KẾT QUẢ\n------------------------\nDoanh thu: ${tongDoanhThu}\nChuyển khoản: ${tienMomo} + ${ketqua}\nTiền mặt: ${tienMat}\n------------------------`, "bot"); }, 300);
+                    setTimeout(() => { addMsg(`📋 Bạn muốn làm gì tiếp?\n\n1️⃣ Kiểm tiền lại từ đầu\n2️⃣ Thoát chế độ kiểm tiền`, "bot"); dangMenuKetThuc = "kiemtien"; }, 300);
+                    kiemTienMode = false; kiemTienStep = 0; input.value = ""; return;
                 }
             }
+
             if (kiemSoBanMode) {
-
-                // bước nhập tiền dịch vụ
                 if (kiemStep == -1) {
-
                     let so = parseFloat(text);
-
-                    if (isNaN(so)) {
-
-                        addMsg("⚠️ Bạn phải nhập số tiền dịch vụ hợp lệ (chỉ nhập số)", "bot");
-
-                        input.value = "";
-                        return;
-
-                    }
-
-                    let tien = so * 1000;
-
-                    tienMay = tien;   // tiền nhập trên máy
-                    tienDichVu = tien; // tiền dịch vụ
-                    tongTien = 0;
-                    tienDoAn = 0;
-
-                    addMsg(`💰 Tiền dịch vụ: ${tien.toLocaleString()} đ`, "bot");
-
-                    kiemStep = 0;
-
-                    setTimeout(() => {
-                        addMsg(`${kiemItems[0].name}: nhập số lượng`, "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
-
+                    if (isNaN(so)) { addMsg("⚠️ Bạn phải nhập số tiền dịch vụ hợp lệ (chỉ nhập số)", "bot"); input.value = ""; return; }
+                    let tien = so * 1000; tienMay = tien; tienDichVu = tien; tongTien = 0; tienDoAn = 0;
+                    addMsg(`💰 Tiền dịch vụ: ${tien.toLocaleString()} đ`, "bot"); kiemStep = 0;
+                    setTimeout(() => addMsg(`${kiemItems[0].name}: nhập số lượng`, "bot"), 300); input.value = ""; return;
                 }
-
                 let so = parseInt(text);
+                if (isNaN(so)) { addMsg(`⚠️ Bạn phải nhập số lượng hợp lệ.\n👉 Vui lòng nhập lại: ${kiemItems[kiemStep].name}`, "bot"); input.value = ""; return; }
 
-                if (isNaN(so)) {
-                    addMsg(`⚠️ Bạn phải nhập số lượng hợp lệ.
-👉 Vui lòng nhập lại: ${kiemItems[kiemStep].name}`, "bot");
-
-                    input.value = "";
-                    return;
-                }
-                // các bước hàng hóa
-                // combo nước 10k
                 if (tongNuoc12Tam > 0) {
-
-                    let combo = so;
-                    let tinhTien = tongNuoc12Tam - combo;
-
-                    let tien = tinhTien * 12000;
-
-                    tongTien += tien;
-                    tienDoAn += tien;
-
+                    let combo = so, tinhTien = tongNuoc12Tam - combo, tien = tinhTien * 12000;
+                    tongTien += tien; tienDoAn += tien;
                     addMsg(`🥤 Nước 12k tính tiền: ${tinhTien} → ${tien.toLocaleString()} đ`, "bot");
-
                     tongNuoc12Tam = 0;
-
-                    setTimeout(() => {
-                        addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
+                    setTimeout(() => addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot"), 300); input.value = ""; return;
                 }
-
-
-                // mỳ nước / mỳ xào
                 if (tongMyTam > 0) {
-
-                    let myNuoc = so;
-                    let myXao = tongMyTam - myNuoc;
-
-                    let tienNuoc = myNuoc * 10000;
-                    let tienXao = myXao * 20000;
-
-                    tongTien += tienNuoc + tienXao;
-                    tienDoAn += tienNuoc + tienXao;
-
+                    let myNuoc = so, myXao = tongMyTam - myNuoc, tienNuoc = myNuoc * 10000, tienXao = myXao * 20000;
+                    tongTien += tienNuoc + tienXao; tienDoAn += tienNuoc + tienXao;
                     addMsg(`🍜 Mỳ nước: ${myNuoc} → ${tienNuoc.toLocaleString()} đ`, "bot");
                     addMsg(`🍜 Mỳ xào: ${myXao} → ${tienXao.toLocaleString()} đ`, "bot");
-
                     tongMyTam = 0;
-
-                    setTimeout(() => {
-                        addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot");
-                    }, 300);
-
-                    input.value = "";
-                    return;
+                    setTimeout(() => addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot"), 300); input.value = ""; return;
                 }
-
                 if (!isNaN(so)) {
-
                     let item = kiemItems[kiemStep];
-
-
-                    // ===== NƯỚC 12K =====
                     if (item.type === "nuoc12") {
-
-                        tongNuoc12Tam = so;
-                        dangNhapComboNuoc10 = true;
-
-                        addMsg(`🥤 Nước 12k tổng: ${so}`, "bot");
-
-                        setTimeout(() => {
-                            addMsg("🎁 Trong đó combo 0đ: nhập số lượng", "bot");
-                        }, 300);
-
-                        kiemStep++;
-                        input.value = "";
-                        return;
-
+                        tongNuoc12Tam = so; dangNhapComboNuoc10 = true; addMsg(`🥤 Nước 12k tổng: ${so}`, "bot");
+                        setTimeout(() => addMsg("🎁 Trong đó combo 0đ: nhập số lượng", "bot"), 300);
+                        kiemStep++; input.value = ""; return;
                     }
-
-
-                    // ===== MỲ =====
                     if (item.type === "my") {
-
-                        tongMyTam = so;
-                        dangNhapMyNuoc = true;
-
-                        addMsg(`🍜 Tổng mỳ: ${so}`, "bot");
-
-                        setTimeout(() => {
-                            addMsg("🍜 Trong đó mỳ nước: nhập số lượng", "bot");
-                        }, 300);
-
-                        kiemStep++;
-                        input.value = "";
-                        return;
-
+                        tongMyTam = so; dangNhapMyNuoc = true; addMsg(`🍜 Tổng mỳ: ${so}`, "bot");
+                        setTimeout(() => addMsg("🍜 Trong đó mỳ nước: nhập số lượng", "bot"), 300);
+                        kiemStep++; input.value = ""; return;
                     }
-
-
-                    // ===== TÍNH TIỀN BÌNH THƯỜNG =====
-                    let tien = item.gia * so;
-
-                    tongTien += tien;
-                    tienDoAn += tien;
-
-                    addMsg(`${item.name}: ${so} → ${tien.toLocaleString()} đ`, "bot");
-
-                    kiemStep++;
-
+                    let tien = item.gia * so; tongTien += tien; tienDoAn += tien;
+                    addMsg(`${item.name}: ${so} → ${tien.toLocaleString()} đ`, "bot"); kiemStep++;
                     if (kiemStep < kiemItems.length) {
-
-                        setTimeout(() => {
-                            addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot");
-                        }, 300);
-
+                        setTimeout(() => addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot"), 300);
                     } else {
-
                         setTimeout(() => {
-                            let tienDaTinh = tienDoAn;
-                            let chenhlech = tienDaTinh - tienMay;
-
+                            let tienDaTinh = tienDoAn, chenhlech = tienDaTinh - tienMay;
                             addMsg(`💰 Tiền máy: ${tienMay.toLocaleString()} đ`, "bot");
                             addMsg(`💵 Tiền thực tế: ${tienDaTinh.toLocaleString()} đ`, "bot");
-
-                            if (chenhlech === 0) {
-                                addMsg(`✅ Đủ tiền`, "bot");
-                            }
-                            else if (chenhlech > 0) {
-                                addMsg(`⚠️ Thiếu: ${chenhlech.toLocaleString()} đ`, "bot");
-                            }
-                            else {
-                                addMsg(`💰 Dư: ${Math.abs(chenhlech).toLocaleString()} đ`, "bot");
-                            }
-
-                            setTimeout(() => {
-                                addMsg(`📋 Bạn muốn làm gì tiếp?
-
-1️⃣ Kiểm sổ lại từ đầu
-2️⃣ Thoát chế độ kiểm sổ`, "bot");
-
-                                dangMenuKetThuc = true;
-
-                            }, 300);
+                            if (chenhlech === 0) addMsg(`✅ Đủ tiền`, "bot");
+                            else if (chenhlech > 0) addMsg(`⚠️ Thiếu: ${chenhlech.toLocaleString()} đ`, "bot");
+                            else addMsg(`💰 Dư: ${Math.abs(chenhlech).toLocaleString()} đ`, "bot");
+                            setTimeout(() => { addMsg(`📋 Bạn muốn làm gì tiếp?\n\n1️⃣ Kiểm sổ lại từ đầu\n2️⃣ Thoát chế độ kiểm sổ`, "bot"); dangMenuKetThuc = true; }, 300);
                         }, 300);
-
                         kiemSoBanMode = false;
-
                     }
-
                 }
-
-                input.value = "";
-                return;
-
+                input.value = ""; return;
             }
-            // ===== NHẬP COMBO NƯỚC 10K =====
+
             if (dangNhapComboNuoc10) {
-
-                let combo = so;
-                let tinhTien = tongNuoc12Tam - combo;
-
-                let tien = tinhTien * 12000;
-
-                tongTien += tien;
-
-                addMsg(`🥤 Nước 12k tính tiền: ${tinhTien} → ${tien.toLocaleString()} đ`, "bot");
-
-                dangNhapComboNuoc10 = false;
-                tongNuoc12Tam = 0;
-
-                setTimeout(() => {
-                    addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot");
-                }, 300);
-
-                input.value = "";
-                return;
+                let combo = so, tinhTien = tongNuoc12Tam - combo, tien = tinhTien * 12000;
+                tongTien += tien; addMsg(`🥤 Nước 12k tính tiền: ${tinhTien} → ${tien.toLocaleString()} đ`, "bot");
+                dangNhapComboNuoc10 = false; tongNuoc12Tam = 0;
+                setTimeout(() => addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot"), 300); input.value = ""; return;
             }
 
-
-            // ===== NHẬP MỲ NƯỚC =====
             if (dangNhapMyNuoc) {
-
-                let myNuoc = so;
-                let myXao = tongMyTam - myNuoc;
-
-                let tienNuoc = myNuoc * 10000;
-                let tienXao = myXao * 20000;
-
-                tongTien += tienNuoc + tienXao;
-
-                addMsg(`🍜 Mỳ nước: ${myNuoc} → ${tienNuoc.toLocaleString()} đ`, "bot");
+                let myNuoc = so, myXao = tongMyTam - myNuoc, tienNuoc = myNuoc * 10000, tienXao = myXao * 20000;
+                tongTien += tienNuoc + tienXao; addMsg(`🍜 Mỳ nước: ${myNuoc} → ${tienNuoc.toLocaleString()} đ`, "bot");
                 addMsg(`🍜 Mỳ xào: ${myXao} → ${tienXao.toLocaleString()} đ`, "bot");
-
-                dangNhapMyNuoc = false;
-                tongMyTam = 0;
-
-                setTimeout(() => {
-                    addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot");
-                }, 300);
-
-                input.value = "";
-                return;
+                dangNhapMyNuoc = false; tongMyTam = 0;
+                setTimeout(() => addMsg(`${kiemItems[kiemStep].name}: nhập số lượng`, "bot"), 300); input.value = ""; return;
             }
 
-            if (kiemSoBanMode) {
-                return; // KHÔNG cần input.value=""
-            }
+            if (kiemSoBanMode) return;
 
-            // ===== PHÂN TÍCH DOANH THU (CHẾ ĐỘ BÌNH THƯỜNG) =====
             dangMenuKetThuc = false;
-            let result = phanTichDoanhThu(text);
-
-            setTimeout(() => {
-                addMsg(result, "bot");
-            }, 500);
-
+            isProcessingFile = true;
+            let result = await phanTichDoanhThuAsync(text);
+            isProcessingFile = false;
+            addMsg(result, "bot");
             input.value = "";
         }
-        // ===== LOADING EFFECT =====
+
         window.addEventListener("load", () => {
-
             const skip = localStorage.getItem("skipLoad");
-
             if (skip === "true") {
                 localStorage.removeItem("skipLoad");
-
-                // 🔥 load lại màu từ session
                 let savedTheme = sessionStorage.getItem("themeIndex");
-
                 if (savedTheme !== null) {
                     currentTheme = parseInt(savedTheme);
                     let theme = themes[currentTheme];
-
-                    document.documentElement.style.setProperty('--cyan-neon', theme.main);
-                    document.documentElement.style.setProperty('--cyan-glow', theme.glow);
+                    document.documentElement.style.setProperty('--main-color', theme.main);
+                    document.documentElement.style.setProperty('--main-glow', theme.glow);
                 }
-
                 document.getElementById("loader").style.display = "none";
                 return;
             }
-
-            // ❌ F5 hoặc vào link → KHÔNG load màu → dùng mặc định
-
             setTimeout(() => {
                 document.getElementById("loader").style.opacity = "0";
-                setTimeout(() => {
-                    document.getElementById("loader").style.display = "none";
-                }, 500);
+                setTimeout(() => { document.getElementById("loader").style.display = "none"; }, 500);
             }, 1200);
         });
+
         function changeTheme() {
             currentTheme++;
-
-            if (currentTheme >= themes.length) {
-                currentTheme = 0;
-            }
-
+            if (currentTheme >= themes.length) currentTheme = 0;
             let theme = themes[currentTheme];
-
-            // đổi màu
-            document.documentElement.style.setProperty('--cyan-neon', theme.main);
-            document.documentElement.style.setProperty('--cyan-glow', theme.glow);
-
-            // 🔥 CHỈ lưu tạm trong session (không lưu vĩnh viễn)
+            document.documentElement.style.setProperty('--main-color', theme.main);
+            document.documentElement.style.setProperty('--main-glow', theme.glow);
             sessionStorage.setItem("themeIndex", currentTheme);
         }
     </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-        import {
-            getFirestore,
-            collection,
-            addDoc,
-            query,
-            orderBy,
-            onSnapshot,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDcOZNhCEnL2izlTpe4Nxy4Jwtf7YNx89k",
@@ -1765,8 +1685,51 @@ Tiền mặt: ${tienMat}
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-
         console.log("✅ Firebase đã kết nối");
+
+
+    </script>
+    <script>
+        (() => {
+            const audio = document.getElementById('vietDaiAudio');
+            const btn = document.getElementById('musicToggle');
+            const status = document.getElementById('musicStatus');
+            const panel = document.getElementById('vietDaiMusic');
+
+            if (!audio || !btn) return;
+
+            function updateMusic() {
+                const playing = !audio.paused;
+
+                btn.textContent = playing ? '⏸️' : '▶️';
+
+                status.textContent = playing
+                    ? 'Đang phát · Chạm ⏸️ để dừng'
+                    : 'Đang tắt · Bấm ▶️ để phát';
+
+                panel.classList.toggle('is-playing', playing);
+            }
+
+            btn.addEventListener('click', async () => {
+                if (audio.paused) {
+                    try {
+                        await audio.play();
+                    } catch (error) {
+                        status.textContent = 'Không thể phát nhạc!';
+                    }
+                } else {
+                    audio.pause();
+                }
+
+                updateMusic();
+            });
+
+            audio.addEventListener('play', updateMusic);
+            audio.addEventListener('pause', updateMusic);
+
+            audio.pause();
+            updateMusic();
+        })();
     </script>
 </body>
 
