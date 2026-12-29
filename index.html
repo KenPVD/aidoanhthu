@@ -6,28 +6,24 @@
     <script type="module" src="telegram-messenger.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI phân tích doanh thu</title>
+    <title>AI phân tích doanh thu · Tết 2027</title>
     <link rel="icon" type="image/png" href="https://i.ibb.co/qMwK7h1n/xgame.png">
-    <!-- Font chữ mềm mại -->
     <link
         href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fira+Code:wght@400;600&family=Inter:wght@400;700&family=Quicksand:wght@500;700&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --main-color: #38bdf8;
-            --main-glow: rgba(56, 189, 248, 0.4);
-            --text-light: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass-bg: #0f172a;
-            --glass-border: rgba(56, 189, 248, 0.2);
+            --bg-dark: #1a0a15;
+            --main-color: #ef4444;
+            --main-glow: rgba(239, 68, 68, 0.4);
+            --gold: #fbbf24;
+            --text-light: #fef3c7;
+            --text-muted: #d4a5a5;
+            --glass-bg: #1a0a15;
+            --glass-border: rgba(239, 68, 68, 0.3);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Quicksand', 'Inter', sans-serif;
@@ -39,23 +35,19 @@
 
         #matrix {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             z-index: 0;
         }
 
-        /* KHUNG CHAT LUÔN Ở GIỮA */
         .chat-container {
             position: absolute;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             width: 95%;
             max-width: 850px;
             height: 90vh;
-            background: rgba(15, 23, 42, 0.98);
+            background: rgba(35, 12, 20, 0.98);
             border: 1px solid var(--glass-border);
             border-radius: 24px;
             display: flex;
@@ -67,16 +59,15 @@
 
         .chat-header {
             padding: 18px 25px;
-            background: #0f172a;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: #1a0a15;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.15);
             display: flex;
             align-items: center;
             gap: 15px;
         }
 
         .avt {
-            width: 50px;
-            height: 50px;
+            width: 50px; height: 50px;
             border: 2px solid var(--main-color);
             border-radius: 50%;
             box-shadow: 0 0 15px var(--main-glow);
@@ -107,8 +98,7 @@
 
         .status::before {
             content: '';
-            width: 8px;
-            height: 8px;
+            width: 8px; height: 8px;
             background: #10b981;
             border-radius: 50%;
             box-shadow: 0 0 8px #10b981;
@@ -116,13 +106,8 @@
         }
 
         @keyframes blink {
-            0% {
-                opacity: 1;
-            }
-
-            100% {
-                opacity: 0.4;
-            }
+            0% { opacity: 1; }
+            100% { opacity: 0.4; }
         }
 
         .messages {
@@ -137,22 +122,10 @@
             will-change: scroll-position;
         }
 
-        .messages::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .messages::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .messages::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.3);
-            border-radius: 10px;
-        }
-
-        .messages::-webkit-scrollbar-thumb:hover {
-            background: rgba(56, 189, 248, 0.6);
-        }
+        .messages::-webkit-scrollbar { width: 6px; }
+        .messages::-webkit-scrollbar-track { background: transparent; }
+        .messages::-webkit-scrollbar-thumb { background: rgba(239, 68, 68, 0.3); border-radius: 10px; }
+        .messages::-webkit-scrollbar-thumb:hover { background: rgba(239, 68, 68, 0.6); }
 
         .msg {
             padding: 14px 20px;
@@ -162,20 +135,20 @@
             position: relative;
             content-visibility: auto;
             contain-intrinsic-size: auto 80px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(251, 191, 36, 0.08);
         }
 
         .user {
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-            color: var(--text-light);
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: #fef3c7;
             margin-left: auto;
             border-radius: 20px 20px 0px 20px;
             font-weight: 600;
         }
 
         .bot {
-            background: rgba(30, 41, 59, 0.9);
-            color: #e2e8f0;
+            background: rgba(50, 22, 30, 0.9);
+            color: #fde68a;
             margin-right: auto;
             font-family: 'Fira Code', monospace;
             border-radius: 20px 20px 20px 0px;
@@ -186,14 +159,14 @@
 
         .input-area {
             padding: 20px;
-            background: #0f172a;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: #1a0a15;
+            border-top: 1px solid rgba(251, 191, 36, 0.15);
         }
 
         .input-box {
             display: flex;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.15);
             border-radius: 30px;
             padding: 6px 10px;
             align-items: center;
@@ -219,14 +192,11 @@
             font-weight: 500;
         }
 
-        textarea::placeholder {
-            color: #64748b;
-        }
+        textarea::placeholder { color: #7a5a5a; }
 
         .send-btn {
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
             border: none;
             border-radius: 50%;
             color: #fff;
@@ -235,7 +205,7 @@
             justify-content: center;
             align-items: center;
             font-size: 22px;
-            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3);
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
             transition: 0.3s;
         }
 
@@ -245,8 +215,7 @@
         }
 
         .file-btn {
-            width: 40px;
-            height: 40px;
+            width: 40px; height: 40px;
             border: none;
             background: transparent;
             color: var(--text-muted);
@@ -261,7 +230,7 @@
 
         .file-btn:hover {
             color: var(--main-color);
-            background: rgba(56, 189, 248, 0.1);
+            background: rgba(239, 68, 68, 0.1);
         }
 
         .theme-btn {
@@ -271,7 +240,7 @@
             font-size: 13px;
             font-weight: 700;
             color: var(--main-color);
-            background: rgba(56, 189, 248, 0.1);
+            background: rgba(239, 68, 68, 0.1);
             border: 1px solid var(--main-color);
             border-radius: 20px;
             cursor: pointer;
@@ -280,22 +249,17 @@
 
         .theme-btn:hover {
             background: var(--main-color);
-            color: #000;
+            color: #fff;
             box-shadow: 0 0 15px var(--main-glow);
         }
 
-        #fileInput {
-            display: none;
-        }
+        #fileInput { display: none; }
 
-        /* SIDE CHAT TỐI ƯU */
         .side-chat {
             position: absolute;
-            bottom: 30px;
-            left: 30px;
-            width: 340px;
-            height: 480px;
-            background: rgba(15, 23, 42, 0.98);
+            bottom: 30px; left: 30px;
+            width: 340px; height: 480px;
+            background: rgba(35, 12, 20, 0.98);
             border: 1px solid var(--glass-border);
             border-radius: 24px;
             display: flex;
@@ -312,25 +276,16 @@
             align-items: center;
             justify-content: space-between;
             padding: 15px 20px;
-            background: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(251, 191, 36, 0.04);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.1);
         }
 
-        .side-chat-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .side-chat-user { display: flex; align-items: center; gap: 12px; }
 
-        .side-chat-avatar {
-            position: relative;
-            width: 42px;
-            height: 42px;
-        }
+        .side-chat-avatar { position: relative; width: 42px; height: 42px; }
 
         .side-chat-avatar img {
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             object-fit: cover;
             border-radius: 50%;
             border: 2px solid var(--main-color);
@@ -338,21 +293,15 @@
 
         .online-dot {
             position: absolute;
-            right: -2px;
-            bottom: -2px;
-            width: 12px;
-            height: 12px;
+            right: -2px; bottom: -2px;
+            width: 12px; height: 12px;
             background: #10b981;
             border: 2px solid var(--bg-dark);
             border-radius: 50%;
             box-shadow: 0 0 8px #10b981;
         }
 
-        .side-chat-name {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-light);
-        }
+        .side-chat-name { font-size: 15px; font-weight: 700; color: var(--text-light); }
 
         .side-chat-status {
             font-size: 11px;
@@ -370,8 +319,7 @@
             font-size: 16px;
             cursor: pointer;
             transition: 0.2s;
-            width: 28px;
-            height: 28px;
+            width: 28px; height: 28px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
@@ -379,14 +327,11 @@
         }
 
         .side-chat-actions button:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(251, 191, 36, 0.1);
             color: var(--text-light);
         }
 
-        .side-chat-close:hover {
-            background: #ef4444 !important;
-            color: #fff !important;
-        }
+        .side-chat-close:hover { background: #ef4444 !important; color: #fff !important; }
 
         .side-chat-messages {
             flex: 1;
@@ -411,15 +356,15 @@
         }
 
         .message.received {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(251, 191, 36, 0.12);
             color: var(--text-light);
             align-self: flex-start;
             border-bottom-left-radius: 4px;
         }
 
         .message.sent {
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
-            color: #fff;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #fef3c7;
             align-self: flex-end;
             border-bottom-right-radius: 4px;
         }
@@ -429,14 +374,14 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            background: rgba(0, 0, 0, 0.2);
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.25);
+            border-top: 1px solid rgba(251, 191, 36, 0.1);
         }
 
         .side-chat-input input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(251, 191, 36, 0.05);
+            border: 1px solid rgba(251, 191, 36, 0.15);
             border-radius: 20px;
             padding: 10px 15px;
             color: var(--text-light);
@@ -445,9 +390,7 @@
             font-family: 'Quicksand', sans-serif;
         }
 
-        .side-chat-input input::placeholder {
-            color: #64748b;
-        }
+        .side-chat-input input::placeholder { color: #7a5a5a; }
 
         .side-chat-input button {
             background: transparent;
@@ -459,33 +402,25 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            width: 32px;
-            height: 32px;
+            width: 32px; height: 32px;
             border-radius: 50%;
         }
 
         .side-chat-input button:hover {
             opacity: 1;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(251, 191, 36, 0.1);
             transform: scale(1.1);
         }
 
-        .side-chat-send {
-            color: var(--main-color) !important;
-            font-size: 20px !important;
-        }
+        .side-chat-send { color: var(--main-color) !important; font-size: 20px !important; }
 
-        /* ============================================================
-           MÁY TÍNH (CALCULATOR) - NEO SÁT BÊN PHẢI KHUNG CHAT
-           ============================================================ */
         .calculator {
             position: fixed;
             top: 50%;
-            /* 425px là 1 nửa của khung chat (max 850px), 20px là khoảng cách */
             left: calc(50% + 445px);
             transform: translateY(-50%);
             width: 280px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(35, 12, 20, 0.9);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid var(--main-color);
@@ -499,19 +434,17 @@
             transition: transform 0.3s, opacity 0.3s;
         }
 
-        .calculator.hidden {
-            display: none;
-        }
+        .calculator.hidden { display: none; }
 
         .calc-display {
-            background: rgba(0, 0, 0, 0.4);
-            color: #f8fafc;
+            background: rgba(20, 5, 10, 0.5);
+            color: #fef3c7;
             font-family: 'Fira Code', monospace;
             font-size: 28px;
             text-align: right;
             padding: 15px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(251, 191, 36, 0.15);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -521,16 +454,12 @@
             justify-content: flex-end;
         }
 
-        .calc-keys {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 
         .calc-btn {
-            background: rgba(30, 41, 59, 0.9);
-            color: #f8fafc;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(50, 22, 30, 0.9);
+            color: #fef3c7;
+            border: 1px solid rgba(251, 191, 36, 0.1);
             border-radius: 8px;
             padding: 12px 0;
             font-size: 18px;
@@ -543,50 +472,23 @@
             align-items: center;
         }
 
-        .calc-btn:hover {
-            background: rgba(56, 189, 248, 0.2);
-            border-color: var(--main-color);
-        }
+        .calc-btn:hover { background: rgba(239, 68, 68, 0.25); border-color: var(--main-color); }
+        .calc-btn.op { color: var(--gold); font-size: 22px; }
+        .calc-btn.func { color: #f87171; font-size: 16px; }
+        .calc-btn.eq { background: var(--main-color); color: #fff; grid-column: span 2; font-size: 24px; }
+        .calc-btn.eq:hover { background: #dc2626; color: #fff; }
 
-        .calc-btn.op {
-            color: var(--main-color);
-            font-size: 22px;
-        }
-
-        .calc-btn.func {
-            color: #f87171;
-            font-size: 16px;
-        }
-
-        .calc-btn.eq {
-            background: var(--main-color);
-            color: #000;
-            grid-column: span 2;
-            font-size: 24px;
-        }
-
-        .calc-btn.eq:hover {
-            background: #0ea5e9;
-            color: #fff;
-        }
-
-        /* Nếu màn hình không đủ rộng (dưới 1450px) thì đưa máy tính xuống góc phải */
         @media (max-width: 1450px) {
             .calculator {
-                top: auto;
-                bottom: 20px;
-                left: auto;
-                right: 20px;
+                top: auto; bottom: 20px; left: auto; right: 20px;
                 transform: scale(0.9);
                 transform-origin: bottom right;
             }
         }
 
-        /* LOADER */
         #loader {
             position: fixed;
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             background: var(--bg-dark);
             display: flex;
             justify-content: center;
@@ -595,17 +497,11 @@
             flex-direction: column;
         }
 
-        .spinner-wrap {
-            position: relative;
-            width: 100px;
-            height: 100px;
-            margin: auto;
-        }
+        .spinner-wrap { position: relative; width: 100px; height: 100px; margin: auto; }
 
         .spinner {
-            width: 100%;
-            height: 100%;
-            border: 4px solid rgba(56, 189, 248, 0.1);
+            width: 100%; height: 100%;
+            border: 4px solid rgba(239, 68, 68, 0.15);
             border-top: 4px solid var(--main-color);
             border-radius: 50%;
             animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
@@ -613,22 +509,15 @@
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         .logo {
             position: absolute;
-            width: 60px;
-            height: 60px;
+            width: 60px; height: 60px;
             background: url("https://i.ibb.co/qMwK7h1n/xgame.png") center/contain no-repeat;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             filter: drop-shadow(0 0 10px var(--main-color));
         }
@@ -640,128 +529,75 @@
             color: var(--main-color);
         }
 
-        /* ===== THANH NHẠC VIỆT ĐẠI ===== */
         .viet-dai-music {
             position: fixed;
-            left: 30px;
-            bottom: 494px;
+            left: 30px; bottom: 494px;
             width: 320px;
             padding: 10px 13px;
             display: flex;
             align-items: center;
             gap: 11px;
-            border: 1px solid rgba(125, 211, 252, .35);
+            border: 1px solid rgba(251, 191, 36, 0.4);
             border-radius: 18px;
-            background: linear-gradient(135deg, #172d49, #304c70);
-            color: white;
+            background: linear-gradient(135deg, #450a0a, #7f1d1d);
+            color: #fef3c7;
             box-shadow: 0 8px 25px rgba(0, 0, 0, .3);
             backdrop-filter: blur(12px);
             z-index: 9999;
         }
 
         .music-cover {
-            width: 40px;
-            height: 40px;
+            width: 40px; height: 40px;
             display: grid;
             place-items: center;
             border-radius: 13px;
-            background: linear-gradient(135deg, #bae6fd, #a5b4fc);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
             font-size: 21px;
         }
 
-        .music-meta {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .music-title {
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .music-subtitle {
-            font-size: 10px;
-            color: #bfdbfe;
-            margin-top: 4px;
-        }
+        .music-meta { flex: 1; min-width: 0; }
+        .music-title { font-size: 12px; font-weight: bold; }
+        .music-subtitle { font-size: 10px; color: #fcd34d; margin-top: 4px; }
 
         .music-toggle {
-            width: 38px;
-            height: 38px;
+            width: 38px; height: 38px;
             border: none;
             border-radius: 50%;
-            background: #7dd3fc;
-            color: #17365b;
+            background: #fbbf24;
+            color: #450a0a;
             font-size: 17px;
             cursor: pointer;
         }
 
-        .music-bars {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-        }
+        .music-bars { display: flex; align-items: center; gap: 3px; }
+        .music-bars i { width: 3px; height: 5px; border-radius: 5px; background: #fbbf24; }
 
-        .music-bars i {
-            width: 3px;
-            height: 5px;
-            border-radius: 5px;
-            background: #7dd3fc;
-        }
+        .viet-dai-music.is-playing .music-bars i { animation: musicWave .6s infinite alternate; }
+        .viet-dai-music.is-playing .music-bars i:nth-child(2) { animation-delay: .2s; }
+        .viet-dai-music.is-playing .music-bars i:nth-child(3) { animation-delay: .4s; }
 
-        .viet-dai-music.is-playing .music-bars i {
-            animation: musicWave .6s infinite alternate;
-        }
-
-        .viet-dai-music.is-playing .music-bars i:nth-child(2) {
-            animation-delay: .2s;
-        }
-
-        .viet-dai-music.is-playing .music-bars i:nth-child(3) {
-            animation-delay: .4s;
-        }
-
-        @keyframes musicWave {
-            to {
-                height: 18px;
-            }
-        }
+        @keyframes musicWave { to { height: 18px; } }
 
         @media(max-width:520px) {
-            .viet-dai-music {
-                left: 20px;
-                width: calc(100vw - 40px);
-            }
+            .viet-dai-music { left: 20px; width: calc(100vw - 40px); }
         }
     </style>
 </head>
 
 <body>
-    <!-- THANH NHẠC VIỆT ĐẠI -->
     <div class="viet-dai-music" id="vietDaiMusic">
-
         <div class="music-cover">🎧</div>
-
         <div class="music-meta">
-            <div class="music-title">Một chút âm nhạc nhé ♪</div>
-            <div class="music-subtitle" id="musicStatus">
-                Đang tắt · Bấm ▶️ để phát
-            </div>
+            <div class="music-title">Nghe xíu âm nhạc nhá ♪</div>
+            <div class="music-subtitle" id="musicStatus">Đang tắt · Bấm ▶️ để phát</div>
         </div>
-
-        <div class="music-bars">
-            <i></i><i></i><i></i>
-        </div>
-
+        <div class="music-bars"><i></i><i></i><i></i></div>
         <button class="music-toggle" id="musicToggle">▶️</button>
-
         <audio id="vietDaiAudio" loop preload="none">
-            <source
-                src="https://www.image2url.com/r2/default/audio/1796492827400-a228e9bf-b8a7-459c-a97b-b3703d6bcf1c.m4a"
-                type="audio/mp4">
+            <source src="https://www.image2url.com/r2/default/audio/1798564684154-4421e8e9-da25-4109-84fd-14d7eb70a455.mp3" type="audio/mp4">
         </audio>
-
     </div>
+
     <div class="side-chat">
         <div class="side-chat-header">
             <div class="side-chat-user">
@@ -780,13 +616,13 @@
             </div>
         </div>
         <div class="side-chat-messages">
-            <div class="message received">Đêm đông lạnh giá, nhớ giữ ấm nhé! ❄️</div>
-            <div class="message sent">Cảm ơn bạn, chúc ngủ ngon 😎</div>
+            <div class="message received">Chúc mừng năm mới 2027! 🧧🌸</div>
+            <div class="message sent">Chúc Tết vui vẻ! 🎉</div>
         </div>
         <div class="side-chat-input">
             <button class="chat-icon">🎤</button><button class="chat-icon">🖼️</button>
             <input type="text" placeholder="Aa" autocomplete="off">
-            <button class="emoji">☃️</button><button class="side-chat-send" type="button">➤</button>
+            <button class="emoji">🧧</button><button class="side-chat-send" type="button">➤</button>
         </div>
     </div>
 
@@ -796,7 +632,7 @@
                 <div class="spinner"></div>
                 <div class="logo"></div>
             </div>
-            <p>Đang tải hệ thông...</p>
+            <p>Chờ một chút nhé...</p>
         </div>
     </div>
 
@@ -806,30 +642,26 @@
         <div class="chat-header">
             <img class="avt" src="https://i.ibb.co/qMwK7h1n/xgame.png" alt="X-Game">
             <div class="header-info">
-                <b>AI XGAME <span>❄️</span></b>
+                <b>AI XGAME <span>🧧</span></b>
                 <div class="status">ĐANG TRỰC TUYẾN</div>
             </div>
-            <!-- NÚT BẬT TẮT MÁY TÍNH -->
             <button onclick="toggleCalc()" class="theme-btn"
-                style="color: #fff; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);">🧮 MÁY
-                TÍNH</button>
+                style="color: #fff; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);">🧮 MÁY TÍNH</button>
             <button onclick="changeTheme()" class="theme-btn">🎨 ĐỔI MÀU</button>
         </div>
         <div id="messages" class="messages">
-            <div class="msg bot">> Kích Hoạt AI Thành Công✅ <br>> Nhập hàng bán hoặc dùng /help, /kiemsoban, /kiemtien <br>> Phiên Bản: v4 Update Nền + Máy Tính <br><br>🌸 AI XGAME CHÚC BẠN 1 CA LÀM VUI VẺEE☘️☘️☘️</div>
+            <div class="msg bot">> Kích Hoạt AI Thành Công✅ <br>> Nhập hàng bán hoặc dùng /help, /kiemsoban, /kiemtien <br>> Phiên Bản: v4.1 Update Nền Tết 2027<br><br>🧧 AI XGAME CHÚC BẠN TẾT 2027 VẠN SỰ NHƯ Ý🌸🌸🌸</div>
         </div>
         <div class="input-area">
             <div class="input-box">
                 <input type="file" id="fileInput" accept="*/*">
-                <button class="file-btn" onclick="document.getElementById('fileInput').click()"
-                    title="Gửi file">📂</button>
+                <button class="file-btn" onclick="document.getElementById('fileInput').click()" title="Gửi file">📂</button>
                 <textarea id="input" placeholder="Nhập doanh thu tại đây..."></textarea>
-                <button class="send-btn" onclick="send()" title="Gửi">❄️</button>
+                <button class="send-btn" onclick="send()" title="Gửi">🧧</button>
             </div>
         </div>
     </div>
 
-    <!-- MÁY TÍNH -->
     <div class="calculator" id="calculator">
         <div class="calc-display" id="calcDisplay">0</div>
         <div class="calc-keys">
@@ -851,8 +683,7 @@
             <button class="calc-btn" onclick="calcInput('1')">1</button>
             <button class="calc-btn" onclick="calcInput('2')">2</button>
             <button class="calc-btn" onclick="calcInput('3')">3</button>
-            <button class="calc-btn eq" onclick="calcCalculate()" title="Tính (Enter)"
-                style="grid-row: span 2;">=</button>
+            <button class="calc-btn eq" onclick="calcCalculate()" title="Tính (Enter)" style="grid-row: span 2;">=</button>
 
             <button class="calc-btn" onclick="calcInput('0')" style="grid-column: span 2;">0</button>
             <button class="calc-btn" onclick="calcInput('.')">.</button>
@@ -870,13 +701,8 @@
         const calcDisplay = document.getElementById('calcDisplay');
         const calculatorElem = document.getElementById('calculator');
 
-        function toggleCalc() {
-            calculatorElem.classList.toggle('hidden');
-        }
-
-        function updateCalcDisplay() {
-            calcDisplay.innerText = calcVal;
-        }
+        function toggleCalc() { calculatorElem.classList.toggle('hidden'); }
+        function updateCalcDisplay() { calcDisplay.innerText = calcVal; }
 
         function calcInput(val) {
             if (calcVal === "0" || calcVal === "Error") {
@@ -897,17 +723,11 @@
             updateCalcDisplay();
         }
 
-        function calcClear() {
-            calcVal = "0";
-            updateCalcDisplay();
-        }
+        function calcClear() { calcVal = "0"; updateCalcDisplay(); }
 
         function calcBack() {
-            if (calcVal.length > 1) {
-                calcVal = calcVal.slice(0, -1);
-            } else {
-                calcVal = "0";
-            }
+            if (calcVal.length > 1) { calcVal = calcVal.slice(0, -1); }
+            else { calcVal = "0"; }
             updateCalcDisplay();
         }
 
@@ -918,30 +738,21 @@
                 }
                 let res = new Function('return ' + calcVal)();
                 if (!isFinite(res) || isNaN(res)) res = "Error";
-
                 if (typeof res === 'number' && !Number.isInteger(res)) {
                     res = Math.round(res * 10000) / 10000;
                 }
                 calcVal = String(res);
-            } catch (e) {
-                calcVal = "Error";
-            }
+            } catch (e) { calcVal = "Error"; }
             updateCalcDisplay();
         }
 
-        // Ngăn nút bấm giữ focus
         document.querySelectorAll('.calc-btn').forEach(btn => {
             btn.addEventListener('mousedown', (e) => e.preventDefault());
         });
 
-        // LẮNG NGHE BÀN PHÍM
         window.addEventListener('keydown', (e) => {
             if (calculatorElem.classList.contains('hidden')) return;
-
-            if (document.activeElement.id === 'input' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') {
-                return;
-            }
-
+            if (document.activeElement.id === 'input' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
             if (e.key >= '0' && e.key <= '9') calcInput(e.key);
             else if (e.key === '.') calcInput('.');
             else if (e.key === '+') calcInput('+');
@@ -953,23 +764,19 @@
             else if (e.key === 'Delete' || e.key === 'Escape') { e.preventDefault(); calcClear(); }
         });
 
-
         // ============================================================
-        //  NỀN ĐỘNG ĐÊM MÙA ĐÔNG (TỐI ƯU BẰNG CỜ TRẠNG THÁI)
+        //  NỀN ĐỘNG TẾT 2027 (PHÁO HOA + ĐÈN LỒNG + HOA MAI/ĐÀO + 2027 ĐỘNG)
         // ============================================================
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
         const bgCanvas = document.createElement('canvas');
         const bgCtx = bgCanvas.getContext('2d');
 
-        const santaCanvas = document.createElement('canvas');
-        santaCanvas.width = 400; santaCanvas.height = 250;
-        const santaCtx = santaCanvas.getContext('2d');
-
         let stars = [];
         let snowflakes = [];
-        let santaX = -450;
-        const santaStartY = 200;
+        let fireworks = [];
+        let nextFireworkTime = 300;
+        let sparklePositions = [];
 
         let isProcessingFile = false;
 
@@ -978,192 +785,346 @@
             canvas.height = window.innerHeight;
             bgCanvas.width = canvas.width;
             bgCanvas.height = canvas.height;
-            generateStars(); generateSnow(); renderBackground();
+            generateStars();
+            generateSnow();
+            generateSparkles();
+            renderBackground();
         }
 
         function generateStars() {
             stars = [];
             for (let i = 0; i < 50; i++) {
-                stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height * 0.6, r: Math.random() * 1.2 + 0.3, phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.001 + 0.0005 });
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * 0.6,
+                    r: Math.random() * 1.2 + 0.3,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.001 + 0.0005
+                });
             }
         }
 
         function generateSnow() {
             snowflakes = [];
-            for (let i = 0; i < 80; i++) {
-                snowflakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.5 + 0.8, vy: Math.random() * 1.2 + 0.4, vx: Math.random() * 0.3 - 0.15, wobble: Math.random() * Math.PI * 2, wobbleSpeed: Math.random() * 0.015 + 0.005, alpha: Math.random() * 0.5 + 0.3 });
+            for (let i = 0; i < 60; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.5 + 1.5,
+                    vy: Math.random() * 1.5 + 0.5,
+                    vx: Math.random() * 0.5 - 0.25,
+                    wobble: Math.random() * Math.PI * 2,
+                    wobbleSpeed: Math.random() * 0.02 + 0.008,
+                    alpha: Math.random() * 0.6 + 0.3,
+                    color: Math.random() > 0.5 ? '#fbbf24' : '#f472b6',
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: Math.random() * 0.05 - 0.025
+                });
             }
         }
 
-        function drawMoon(g, w) {
-            const mx = w - 150, my = 120, mr = 45;
-            const glow = g.createRadialGradient(mx, my, 0, mx, my, mr * 4);
-            glow.addColorStop(0, 'rgba(255, 255, 230, 0.2)'); glow.addColorStop(1, 'rgba(255, 255, 230, 0)');
-            g.fillStyle = glow; g.beginPath(); g.arc(mx, my, mr * 4, 0, Math.PI * 2); g.fill();
-            const mG = g.createRadialGradient(mx - 15, my - 15, 5, mx, my, mr);
-            mG.addColorStop(0, '#ffffff'); mG.addColorStop(1, '#cbd5e1');
-            g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fillStyle = mG; g.fill();
-            g.fillStyle = 'rgba(148, 163, 184, 0.3)';
-            g.beginPath(); g.arc(mx - 15, my - 10, 10, 0, Math.PI * 2); g.fill();
-            g.beginPath(); g.arc(mx + 15, my + 15, 8, 0, Math.PI * 2); g.fill();
-            g.beginPath(); g.arc(mx + 10, my - 20, 5, 0, Math.PI * 2); g.fill();
+        // Toạ độ các đốm lấp lánh quanh chữ 2027 (chuẩn hoá theo fontSize)
+        function generateSparkles() {
+            sparklePositions = [];
+            for (let i = 0; i < 50; i++) {
+                sparklePositions.push({
+                    offsetX: (Math.random() - 0.5) * 3.4,
+                    offsetY: (Math.random() - 0.5) * 1.4,
+                    baseSize: Math.random() * 2.5 + 0.8,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.002 + Math.random() * 0.004,
+                    color: Math.random() > 0.5 ? '#fef3c7' : '#fde047'
+                });
+            }
         }
 
-        function drawHouse(g, house, baseY) {
-            const x = house.x, y = baseY - house.h, w = house.w, h = house.h;
-            g.fillStyle = house.color; g.fillRect(x, y, w, h);
-            g.beginPath(); g.moveTo(x - 15, y); g.lineTo(x + w / 2, y - 50); g.lineTo(x + w + 15, y); g.closePath();
-            g.fillStyle = house.roofColor; g.fill();
-            g.beginPath(); g.moveTo(x - 15, y + 1); g.lineTo(x + w / 2, y - 50); g.lineTo(x + w + 15, y + 1); g.lineTo(x + w + 5, y + 5); g.lineTo(x + w / 2, y - 40); g.lineTo(x + 5, y + 5); g.closePath();
-            g.fillStyle = '#94a3b8'; g.fill();
-            if (house.chimney) {
-                g.fillStyle = '#334155'; g.fillRect(x + w - 35, y - 75, 18, 35);
-                g.fillStyle = '#cbd5e1'; g.fillRect(x + w - 38, y - 78, 24, 6);
-            }
-            if (house.windowLit) {
-                const winW = w * 0.25, winH = h * 0.2, winX = x + w / 2 - winW / 2, winY = y + h - winH - 15;
-                g.shadowBlur = 15; g.shadowColor = 'rgba(250, 204, 21, 0.5)';
-                g.fillStyle = '#fef08a'; g.fillRect(winX, winY, winW, winH); g.shadowBlur = 0;
-                g.strokeStyle = house.color; g.lineWidth = 3;
-                g.beginPath(); g.moveTo(winX + winW / 2, winY); g.lineTo(winX + winW / 2, winY + winH);
-                g.moveTo(winX, winY + winH / 2); g.lineTo(winX + winW, winY + winH / 2); g.stroke();
-            }
-            g.fillStyle = 'rgba(0, 0, 0, 0.7)'; g.fillRect(x + 20, y + h - 40, 25, 40);
-        }
-
-        function drawPineTree(g, x, baseY, size) {
-            g.fillStyle = '#1e293b'; g.fillRect(x - 6, baseY - size * 0.15, 12, size * 0.15);
-            for (let i = 0; i < 3; i++) {
-                const layerY = baseY - size * (0.15 + i * 0.22), layerW = size * (0.65 - i * 0.13), layerH = size * 0.35;
-                g.beginPath(); g.moveTo(x, layerY - layerH); g.lineTo(x - layerW, layerY); g.lineTo(x + layerW, layerY); g.closePath();
-                g.fillStyle = i === 2 ? '#064e3b' : (i === 1 ? '#022c22' : '#011912'); g.fill();
-                g.beginPath(); g.moveTo(x, layerY - layerH); g.lineTo(x - layerW * 0.55, layerY - layerH * 0.3); g.lineTo(x + layerW * 0.55, layerY - layerH * 0.3); g.closePath();
-                g.fillStyle = 'rgba(148, 163, 184, 0.6)'; g.fill();
-            }
-            g.fillStyle = '#fde047'; g.shadowBlur = 10; g.shadowColor = '#fde047';
-            const starY = baseY - size * 1.05;
+        function drawLantern(g, x, y, size) {
+            g.strokeStyle = '#fbbf24';
+            g.lineWidth = 1.5;
             g.beginPath();
-            for (let i = 0; i < 10; i++) {
-                const angle = (i * Math.PI) / 5 - Math.PI / 2, radius = i % 2 === 0 ? 10 : 4.5;
-                const px = x + Math.cos(angle) * radius, py = starY + Math.sin(angle) * radius;
-                if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+            g.moveTo(x, 0);
+            g.lineTo(x, y - size);
+            g.stroke();
+
+            g.fillStyle = '#fbbf24';
+            g.fillRect(x - size * 0.4, y - size * 1.05, size * 0.8, size * 0.15);
+
+            g.fillStyle = '#ef4444';
+            g.beginPath();
+            g.ellipse(x, y, size * 0.7, size, 0, 0, Math.PI * 2);
+            g.fill();
+
+            g.shadowBlur = 20;
+            g.shadowColor = '#fbbf24';
+            g.fillStyle = '#fde047';
+            g.beginPath();
+            g.ellipse(x, y, size * 0.3, size * 0.5, 0, 0, Math.PI * 2);
+            g.fill();
+            g.shadowBlur = 0;
+
+            g.fillStyle = '#fbbf24';
+            g.fillRect(x - size * 0.4, y + size * 0.9, size * 0.8, size * 0.15);
+
+            g.strokeStyle = '#fbbf24';
+            g.lineWidth = 2;
+            for (let i = -1; i <= 1; i++) {
+                g.beginPath();
+                g.moveTo(x + i * 4, y + size * 1.05);
+                g.lineTo(x + i * 4, y + size * 1.55);
+                g.stroke();
             }
-            g.closePath(); g.fill(); g.shadowBlur = 0;
         }
 
-        function drawGround(g, w, h) {
-            const groundY = h - 100;
+        function drawBlossomTree(g, x, baseY, size, color) {
+            g.fillStyle = '#4a2517';
+            g.beginPath();
+            g.moveTo(x - 8, baseY);
+            g.lineTo(x - 4, baseY - size * 0.6);
+            g.lineTo(x + 4, baseY - size * 0.6);
+            g.lineTo(x + 8, baseY);
+            g.closePath();
+            g.fill();
+
+            g.strokeStyle = '#4a2517';
+            g.lineWidth = 3;
+            g.lineCap = 'round';
+            for (let i = 0; i < 5; i++) {
+                const angle = -Math.PI / 2 + (i - 2) * 0.5;
+                const len = size * (0.5 + Math.random() * 0.2);
+                g.beginPath();
+                g.moveTo(x, baseY - size * 0.55);
+                g.lineTo(x + Math.cos(angle) * len, baseY - size * 0.55 + Math.sin(angle) * len);
+                g.stroke();
+            }
+
+            for (let i = 0; i < 30; i++) {
+                const bx = x + (Math.random() - 0.5) * size * 1.2;
+                const by = baseY - size * 0.55 - Math.random() * size * 0.7;
+                const dist = Math.hypot(bx - x, by - (baseY - size * 0.55));
+                if (dist > size * 0.9) continue;
+                g.fillStyle = color;
+                g.beginPath();
+                g.arc(bx, by, 3 + Math.random() * 2.5, 0, Math.PI * 2);
+                g.fill();
+            }
+        }
+
+        function drawFestiveGround(g, w, h) {
+            const groundY = h - 60;
             const grad = g.createLinearGradient(0, groundY, 0, h);
-            grad.addColorStop(0, '#94a3b8'); grad.addColorStop(1, '#475569');
-            g.fillStyle = grad; g.beginPath(); g.moveTo(0, groundY + 20);
+            grad.addColorStop(0, '#7f1d1d');
+            grad.addColorStop(1, '#450a0a');
+            g.fillStyle = grad;
+            g.beginPath();
+            g.moveTo(0, groundY + 20);
             for (let x = 0; x <= w; x += 20) {
-                const y = groundY + Math.sin(x * 0.008) * 10 + Math.sin(x * 0.03) * 4; g.lineTo(x, y);
+                const y = groundY + Math.sin(x * 0.008) * 8 + Math.sin(x * 0.03) * 3;
+                g.lineTo(x, y);
             }
-            g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+            g.lineTo(w, h);
+            g.lineTo(0, h);
+            g.closePath();
+            g.fill();
         }
 
+        // Nền tĩnh — KHÔNG vẽ 2027 ở đây (2027 được vẽ động trong animate)
         function renderBackground() {
             const w = bgCanvas.width, h = bgCanvas.height;
             const skyG = bgCtx.createLinearGradient(0, 0, 0, h);
-            skyG.addColorStop(0, '#020617'); skyG.addColorStop(0.4, '#0f172a'); skyG.addColorStop(1, '#1e293b');
-            bgCtx.fillStyle = skyG; bgCtx.fillRect(0, 0, w, h);
-            drawMoon(bgCtx, w);
-            const baseY = h - 90; let x = -30;
-            while (x < w + 50) {
-                const hw = Math.random() * 60 + 100, hh = Math.random() * 80 + 120;
-                const house = { x: x, w: hw, h: hh, color: Math.random() > 0.5 ? '#1e293b' : '#0f172a', roofColor: ['#0f172a', '#020617', '#1e293b'][Math.floor(Math.random() * 3)], windowLit: Math.random() > 0.3, chimney: Math.random() > 0.4 };
-                drawHouse(bgCtx, house, baseY); x += hw + Math.random() * 40 + 30;
+            skyG.addColorStop(0, '#1a0620');
+            skyG.addColorStop(0.4, '#2d1530');
+            skyG.addColorStop(0.75, '#4a1520');
+            skyG.addColorStop(1, '#5c1f1f');
+            bgCtx.fillStyle = skyG;
+            bgCtx.fillRect(0, 0, w, h);
+
+            // Pháo hoa tĩnh phía xa
+            const fwColors = ['#fde047', '#f472b6', '#38bdf8', '#ef4444', '#a78bfa'];
+            const fwPositions = [
+                { x: w * 0.15, y: 120 },
+                { x: w * 0.85, y: 100 },
+                { x: w * 0.5, y: 150 },
+            ];
+            fwPositions.forEach((pos, i) => {
+                const color = fwColors[i % fwColors.length];
+                bgCtx.globalAlpha = 0.5;
+                for (let j = 0; j < 24; j++) {
+                    const ang = (j / 24) * Math.PI * 2;
+                    const r = 30 + Math.random() * 25;
+                    bgCtx.fillStyle = color;
+                    bgCtx.beginPath();
+                    bgCtx.arc(pos.x + Math.cos(ang) * r, pos.y + Math.sin(ang) * r, 1.8, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+                bgCtx.globalAlpha = 1;
+            });
+
+            // Đèn lồng treo
+            for (let i = 0; i < 5; i++) {
+                drawLantern(bgCtx, w * (0.1 + i * 0.2), 70 + (i % 2) * 25, 12 + (i % 3) * 3);
             }
-            for (let i = 0; i < 10; i++) {
-                drawPineTree(bgCtx, Math.random() * w, baseY + Math.random() * 10, Math.random() * 40 + 100);
+
+            // Cây hoa mai/đào
+            const baseY = h - 55;
+            for (let i = 0; i < 9; i++) {
+                const tx = (w / 9) * i + 20 + Math.random() * 40;
+                const isMai = i % 2 === 0;
+                drawBlossomTree(bgCtx, tx, baseY + Math.random() * 8, 65 + Math.random() * 35, isMai ? '#fbbf24' : '#f472b6');
             }
-            drawGround(bgCtx, w, h);
+
+            drawFestiveGround(bgCtx, w, h);
         }
 
-        function renderSantaToSprite() {
-            santaCtx.clearRect(0, 0, santaCanvas.width, santaCanvas.height);
-            santaCtx.save(); santaCtx.translate(200, 125);
-            const legOffset = 0;
-            santaCtx.strokeStyle = '#5a3a1a'; santaCtx.lineWidth = 6; santaCtx.lineCap = 'round';
-            santaCtx.beginPath();
-            santaCtx.moveTo(90, 30); santaCtx.lineTo(100, 60); santaCtx.lineTo(95, 75);
-            santaCtx.moveTo(50, 30); santaCtx.lineTo(40, 60); santaCtx.lineTo(45, 75);
-            santaCtx.stroke();
-            santaCtx.fillStyle = '#8b5a2b'; santaCtx.beginPath(); santaCtx.ellipse(70, 25, 40, 22, 0, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#c49a6c'; santaCtx.beginPath(); santaCtx.ellipse(70, 32, 30, 12, 0, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.strokeStyle = '#8b5a2b'; santaCtx.lineWidth = 7;
-            santaCtx.beginPath();
-            santaCtx.moveTo(95, 35); santaCtx.lineTo(105, 65); santaCtx.lineTo(100, 80);
-            santaCtx.moveTo(55, 35); santaCtx.lineTo(45, 65); santaCtx.lineTo(50, 80);
-            santaCtx.stroke();
-            santaCtx.fillStyle = '#222';
-            santaCtx.beginPath(); santaCtx.arc(95, 75, 4, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.arc(45, 75, 4, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.arc(100, 80, 4, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.arc(50, 80, 4, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#8b5a2b'; santaCtx.beginPath(); santaCtx.ellipse(30, 15, 8, 5, -0.5, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.moveTo(90, 15); santaCtx.quadraticCurveTo(115, -20, 115, -35); santaCtx.lineTo(95, -25); santaCtx.quadraticCurveTo(85, 0, 75, 10); santaCtx.closePath(); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.ellipse(115, -45, 20, 14, 0.2, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.beginPath(); santaCtx.ellipse(132, -38, 12, 8, 0.3, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = 'rgba(255, 26, 26, 0.3)'; santaCtx.beginPath(); santaCtx.arc(142, -36, 9, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#ff1a1a'; santaCtx.beginPath(); santaCtx.arc(142, -36, 5, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#000'; santaCtx.beginPath(); santaCtx.arc(120, -50, 2.5, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.strokeStyle = '#d4b48c'; santaCtx.lineWidth = 4; santaCtx.lineCap = 'round';
-            santaCtx.beginPath();
-            santaCtx.moveTo(110, -58); santaCtx.quadraticCurveTo(100, -85, 85, -90);
-            santaCtx.moveTo(103, -75); santaCtx.lineTo(90, -75);
-            santaCtx.moveTo(105, -65); santaCtx.lineTo(95, -65);
-            santaCtx.moveTo(120, -58); santaCtx.quadraticCurveTo(130, -85, 145, -90);
-            santaCtx.moveTo(126, -75); santaCtx.lineTo(140, -75);
-            santaCtx.moveTo(124, -65); santaCtx.lineTo(135, -65);
-            santaCtx.stroke();
-            santaCtx.strokeStyle = '#aaa'; santaCtx.lineWidth = 3;
-            santaCtx.beginPath(); santaCtx.moveTo(45, 20); santaCtx.lineTo(-10, 25); santaCtx.stroke();
-            santaCtx.fillStyle = '#c41e1e'; santaCtx.beginPath(); santaCtx.moveTo(-110, 15); santaCtx.lineTo(-15, 15); santaCtx.lineTo(-5, 45); santaCtx.lineTo(-90, 45); santaCtx.quadraticCurveTo(-120, 40, -110, 15); santaCtx.closePath(); santaCtx.fill();
-            santaCtx.strokeStyle = '#fff'; santaCtx.lineWidth = 3; santaCtx.stroke();
-            santaCtx.strokeStyle = '#ccc'; santaCtx.lineWidth = 4;
-            santaCtx.beginPath(); santaCtx.moveTo(-120, 55); santaCtx.quadraticCurveTo(-140, 55, -125, 35); santaCtx.lineTo(-15, 35); santaCtx.quadraticCurveTo(0, 35, 0, 45); santaCtx.stroke();
-            santaCtx.lineWidth = 3; santaCtx.strokeStyle = '#fff';
-            santaCtx.beginPath(); santaCtx.moveTo(-100, 45); santaCtx.lineTo(-100, 55); santaCtx.moveTo(-40, 45); santaCtx.lineTo(-40, 55); santaCtx.stroke();
-            santaCtx.fillStyle = '#6b3e1b'; santaCtx.beginPath(); santaCtx.ellipse(-90, 5, 18, 22, -0.2, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#e01020'; santaCtx.beginPath(); santaCtx.moveTo(-80, 0); santaCtx.lineTo(-50, 0); santaCtx.lineTo(-45, 25); santaCtx.lineTo(-85, 25); santaCtx.closePath(); santaCtx.fill();
-            santaCtx.fillStyle = '#111'; santaCtx.fillRect(-85, 15, 40, 6);
-            santaCtx.fillStyle = '#ffd700'; santaCtx.fillRect(-70, 14, 10, 8);
-            santaCtx.fillStyle = '#f5cba7'; santaCtx.beginPath(); santaCtx.arc(-65, -12, 12, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.fillStyle = '#e01020'; santaCtx.beginPath(); santaCtx.moveTo(-78, -15); santaCtx.quadraticCurveTo(-65, -40, -45, -18); santaCtx.lineTo(-50, -14); santaCtx.lineTo(-78, -14); santaCtx.closePath(); santaCtx.fill();
-            santaCtx.fillStyle = '#fff'; santaCtx.fillRect(-79, -18, 32, 6);
-            santaCtx.beginPath(); santaCtx.arc(-45, -18, 6, 0, Math.PI * 2); santaCtx.fillStyle = '#fff'; santaCtx.fill();
-            santaCtx.fillStyle = '#fff'; santaCtx.beginPath(); santaCtx.moveTo(-78, -5); santaCtx.quadraticCurveTo(-65, 15, -52, -5); santaCtx.closePath(); santaCtx.fill();
-            santaCtx.fillStyle = '#000'; santaCtx.beginPath(); santaCtx.arc(-60, -12, 1.5, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.strokeStyle = '#e01020'; santaCtx.lineWidth = 8; santaCtx.lineCap = 'round';
-            santaCtx.beginPath(); santaCtx.moveTo(-50, 5); santaCtx.lineTo(-25, 15); santaCtx.stroke();
-            santaCtx.fillStyle = '#fff'; santaCtx.beginPath(); santaCtx.arc(-25, 15, 5, 0, Math.PI * 2); santaCtx.fill();
-            santaCtx.restore();
+        // ===== VẼ CHỮ 2027 ĐỘNG (pulse + scale + sparkle) =====
+        function draw2027(g, time) {
+            const w = canvas.width, h = canvas.height;
+            const baseFontSize = Math.min(w * 0.28, 380);
+            const cx = w / 2;
+            const cy = h * 0.42;
+
+            // Nhịp pulse (0..1) và scale (0.97..1.03)
+            const pulse = 0.5 + Math.sin(time * 0.0015) * 0.5;
+            const scale = 1 + Math.sin(time * 0.001) * 0.03;
+            const fontSize = baseFontSize * scale;
+
+            g.save();
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.font = `900 ${fontSize}px 'Quicksand', 'Inter', sans-serif`;
+
+            // Halo đỏ pulse
+            g.shadowColor = '#ef4444';
+            g.shadowBlur = 40 + pulse * 50;
+            g.fillStyle = `rgba(239, 68, 68, ${0.15 + pulse * 0.18})`;
+            g.fillText('2027', cx, cy);
+
+            // Viền vàng kim pulse
+            g.shadowColor = '#fbbf24';
+            g.shadowBlur = 20 + pulse * 25;
+            g.lineWidth = Math.max(4, fontSize * 0.025);
+            g.strokeStyle = '#fbbf24';
+            g.strokeText('2027', cx, cy);
+
+            // Ruột gradient vàng → đỏ
+            const textGrad = g.createLinearGradient(0, cy - fontSize * 0.5, 0, cy + fontSize * 0.5);
+            textGrad.addColorStop(0, '#fef3c7');
+            textGrad.addColorStop(0.4, '#fbbf24');
+            textGrad.addColorStop(1, '#dc2626');
+            g.shadowBlur = 0;
+            g.fillStyle = textGrad;
+            g.fillText('2027', cx, cy);
+
+            // Các đốm lấp lánh nhấp nháy theo sóng sin
+            sparklePositions.forEach(sp => {
+                const twinkle = 0.5 + Math.sin(time * sp.speed + sp.phase) * 0.5;
+                const size = sp.baseSize * (0.5 + twinkle * 0.8);
+                g.globalAlpha = 0.25 + twinkle * 0.75;
+                g.fillStyle = sp.color;
+                g.beginPath();
+                g.arc(cx + sp.offsetX * fontSize, cy + sp.offsetY * fontSize, size, 0, Math.PI * 2);
+                g.fill();
+            });
+            g.globalAlpha = 1;
+
+            // Chữ "~ Tết ~" nhỏ phía trên
+            const tetSize = fontSize * 0.18;
+            g.font = `700 ${tetSize}px 'Dancing Script', cursive`;
+            g.shadowColor = '#fbbf24';
+            g.shadowBlur = 15 + pulse * 15;
+            g.fillStyle = '#fef3c7';
+            g.fillText('~ Tết ~', cx, cy - fontSize * 0.62);
+
+            g.restore();
         }
-        renderSantaToSprite();
+
+        function createFirework(x, y) {
+            const colors = ['#fde047', '#fbbf24', '#f472b6', '#38bdf8', '#ef4444', '#10b981', '#a78bfa'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 30 + Math.floor(Math.random() * 20);
+            const particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (i / particleCount) * Math.PI * 2;
+                const speed = 1.5 + Math.random() * 3.5;
+                particles.push({
+                    x: 0, y: 0,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 1.5 + Math.random() * 2
+                });
+            }
+            fireworks.push({ x, y, particles, color, life: 1, age: 0 });
+        }
 
         function animate(time) {
             if (!isProcessingFile) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(bgCanvas, 0, 0);
 
+                // Chữ 2027 động (nằm trên nền, dưới các hiệu ứng khác)
+                draw2027(ctx, time);
+
+                // Sao lấp lánh
                 stars.forEach(s => {
                     const alpha = 0.2 + Math.abs(Math.sin(time * s.speed + s.phase)) * 0.5;
-                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`; ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 220, ${alpha})`;
+                    ctx.fill();
                 });
 
-                santaX += 1.5;
-                if (santaX > canvas.width + 450) santaX = -450;
-                const y = santaStartY + Math.sin(time * 0.0015) * 15;
-                ctx.drawImage(santaCanvas, santaX - 200, y - 125);
+                // Sinh pháo hoa mới
+                if (time > nextFireworkTime) {
+                    createFirework(
+                        Math.random() * canvas.width,
+                        80 + Math.random() * (canvas.height * 0.4)
+                    );
+                    nextFireworkTime = time + 700 + Math.random() * 1200;
+                }
 
+                // Vẽ & cập nhật pháo hoa
+                fireworks = fireworks.filter(fw => {
+                    fw.age += 16;
+                    fw.life = Math.max(0, 1 - fw.age / 1500);
+                    if (fw.life <= 0) return false;
+
+                    ctx.globalCompositeOperation = 'lighter';
+                    fw.particles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.08;
+                        p.vx *= 0.985;
+                        p.vy *= 0.985;
+
+                        ctx.globalAlpha = fw.life;
+                        ctx.beginPath();
+                        ctx.arc(fw.x + p.x, fw.y + p.y, p.size * fw.life + 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = fw.color;
+                        ctx.fill();
+                    });
+                    ctx.globalAlpha = 1;
+                    ctx.globalCompositeOperation = 'source-over';
+                    return true;
+                });
+
+                // Cánh hoa mai/đào rơi
                 snowflakes.forEach(s => {
-                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`; ctx.fill();
-                    s.y += s.vy; s.x += s.vx + Math.sin(time * 0.001 + s.wobble) * 0.4; s.wobble += s.wobbleSpeed;
+                    ctx.save();
+                    ctx.translate(s.x, s.y);
+                    ctx.rotate(s.rotation);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, s.r, s.r * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color;
+                    ctx.globalAlpha = s.alpha;
+                    ctx.fill();
+                    ctx.restore();
+
+                    s.y += s.vy;
+                    s.x += s.vx + Math.sin(time * 0.001 + s.wobble) * 0.4;
+                    s.wobble += s.wobbleSpeed;
+                    s.rotation += s.rotationSpeed;
                     if (s.y > canvas.height) { s.y = -10; s.x = Math.random() * canvas.width; }
-                    if (s.x > canvas.width) s.x = -5; if (s.x < -5) s.x = canvas.width;
+                    if (s.x > canvas.width) s.x = -5;
+                    if (s.x < -5) s.x = canvas.width;
                 });
             }
             requestAnimationFrame(animate);
@@ -1174,15 +1135,16 @@
         requestAnimationFrame(animate);
 
         // ============================================================
-        //  LOGIC XỬ LÝ DOANH THU (BẤT ĐỒNG BỘ)
+        //  LOGIC XỬ LÝ DOANH THU (BẤT ĐỒNG BỘ) — KHÔNG ĐỔI
         // ============================================================
 
         let themes = [
+            { main: "#ef4444", glow: "rgba(239, 68, 68, 0.4)" },
+            { main: "#fbbf24", glow: "rgba(251, 191, 36, 0.4)" },
             { main: "#38bdf8", glow: "rgba(56, 189, 248, 0.4)" },
             { main: "#818cf8", glow: "rgba(129, 140, 248, 0.4)" },
-            { main: "#2dd4bf", glow: "rgba(45, 212, 191, 0.4)" },
             { main: "#f472b6", glow: "rgba(244, 114, 182, 0.4)" },
-            { main: "#fbbf24", glow: "rgba(251, 191, 36, 0.4)" }
+            { main: "#2dd4bf", glow: "rgba(45, 212, 191, 0.4)" }
         ];
 
         let currentTheme = 0;
@@ -1246,7 +1208,6 @@
 
             try {
                 isProcessingFile = true;
-
                 addMsg(`📂 Đang đọc file: ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`, "bot");
                 await new Promise(r => setTimeout(r, 100));
 
@@ -1279,7 +1240,6 @@
 
                 let result = await phanTichDoanhThuAsync(noiDung);
                 addMsg(result, "bot");
-
             } catch (err) {
                 console.error(err);
                 alert("Lỗi đọc file: " + err.message);
@@ -1347,7 +1307,6 @@
             const CHUNK_SIZE = 1000;
             for (let i = 0; i < lines.length; i += CHUNK_SIZE) {
                 let chunk = lines.slice(i, i + CHUNK_SIZE).join(' ');
-
                 let regex = /Tổng\s+cộng:\s*(.*?)\s+(\d+)\s+([\d.,]+)\s+(NHANVIEN|ADMIN)/gi;
                 let match;
 
@@ -1686,8 +1645,6 @@ ${kiemTra}`;
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         console.log("✅ Firebase đã kết nối");
-
-
     </script>
     <script>
         (() => {
@@ -1695,42 +1652,32 @@ ${kiemTra}`;
             const btn = document.getElementById('musicToggle');
             const status = document.getElementById('musicStatus');
             const panel = document.getElementById('vietDaiMusic');
-
             if (!audio || !btn) return;
 
             function updateMusic() {
                 const playing = !audio.paused;
-
                 btn.textContent = playing ? '⏸️' : '▶️';
-
                 status.textContent = playing
                     ? 'Đang phát · Chạm ⏸️ để dừng'
                     : 'Đang tắt · Bấm ▶️ để phát';
-
                 panel.classList.toggle('is-playing', playing);
             }
 
             btn.addEventListener('click', async () => {
                 if (audio.paused) {
-                    try {
-                        await audio.play();
-                    } catch (error) {
-                        status.textContent = 'Không thể phát nhạc!';
-                    }
+                    try { await audio.play(); }
+                    catch (error) { status.textContent = 'Không thể phát nhạc!'; }
                 } else {
                     audio.pause();
                 }
-
                 updateMusic();
             });
 
             audio.addEventListener('play', updateMusic);
             audio.addEventListener('pause', updateMusic);
-
             audio.pause();
             updateMusic();
         })();
     </script>
 </body>
-
 </html>
